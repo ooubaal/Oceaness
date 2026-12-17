@@ -1,0 +1,33 @@
+name: Update Free Liquidity Cache & Forward-Test Ledger
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # อัปเดตแคชข้อมูลจริงและสมุดบันทึกพยากรณ์ฟรีทุก 30 นาทีบน GitHub Actions
+  workflow_dispatch:
+
+jobs:
+  refresh-cache:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Automated Financial Invariant Unit Tests
+        run: npm test
+      - name: Fetch Public FRED, World Bank & Market Data + Update Forward-Test Ledger
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: node scripts/fetch-public-liquidity.mjs
+      - name: Commit Cached JSON Snapshots
+        run: |
+          git config user.name "oceaness-bot"
+          git config user.email "bot@oceaness.local"
+          git add public/cache/liquidity-snapshot.json public/cache/forecast-history.json
+          git diff --staged --quiet || git commit -m "chore(cache): refresh public liquidity snapshot & forward-test ledger"
+          git push

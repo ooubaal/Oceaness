@@ -1,0 +1,19 @@
+{
+  "headers": [
+    {
+      "source": "/cache/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=900"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!cache/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

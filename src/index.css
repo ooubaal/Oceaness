@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@keyframes oceanFlowDash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.ocean-current-line {
+  animation: oceanFlowDash 1.6s linear infinite;
+}
+
+.ocean-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.ocean-node-card {
+  border-radius: 10px;
+  border-width: 1px;
+  border-style: solid;
+  background: rgba(8, 15, 28, 0.9);
+  backdrop-filter: blur(8px);
+  padding: 4px 7px;
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.75);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.ocean-div-icon:hover {
+  z-index: 9999 !important;
+}
+
+.ocean-node-card:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.ocean-dark-tiles {
+  filter: invert(100%) hue-rotate(195deg) brightness(78%) contrast(98%) saturate(75%);
+}
+
+.leaflet-container {
+  background: #060d18 !important;
+  font-family: inherit;
+}

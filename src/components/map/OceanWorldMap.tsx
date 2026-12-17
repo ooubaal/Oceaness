@@ -1,0 +1,396 @@
+import React, { useEffect, useMemo } from 'react';
+import {
+  MapContainer,
+  TileLayer,
+  CircleMarker,
+  Polyline,
+  Marker,
+  Tooltip,
+  useMap,
+} from 'react-leaflet';
+import L from 'leaflet';
+import { ZoomIn, ZoomOut, RotateCcw, Waves } from 'lucide-react';
+import {
+  AssetClassId,
+  CountryLiquidityNode,
+  ForecastHorizon,
+  ForecastPrediction,
+  OceanCurrentArc,
+  RegionId,
+} from '../../types/liquidity';
+import { ASSET_META, getFlowHeatColor } from '../../utils/colorScale';
+import { getShortCountryName } from '../../utils/formatters';
+import { getCountryFlagSvgHtml } from '../common/CountryFlag';
+
+interface OceanWorldMapProps {
+  nodes: CountryLiquidityNode[];
+  allNodes: CountryLiquidityNode[];
+  currents: OceanCurrentArc[];
+  forecastsByNode: Record<string, ForecastPrediction>;
+  horizon: ForecastHorizon;
+  selectedRegion: RegionId | 'ALL';
+  selectedAssetFilter: AssetClassId | 'ALL';
+  selectedNodeId: string | null;
+  onSelectNode: (nodeId: string) => void;
+  showCurrents: boolean;
+  onToggleCurrents: () => void;
+}
+
+const REGION_VIEWPORTS: Record<RegionId | 'ALL', { center: [number, number]; zoom: number }> = {
+  ALL: { center: [24, 15], zoom: 2 },
+  NA: { center: [39, -96], zoom: 4 },
+  EU: { center: [50, 8], zoom: 4 },
+  APAC: { center: [22, 110], zoom: 3 },
+  EM: { center: [12, 42], zoom: 3 },
+  GLOBAL: { center: [20, -25], zoom: 3 },
+};
+
+function MapViewportController({
+  selectedRegion,
+  selectedNode,
+}: {
+  selectedRegion: RegionId | 'ALL';
+  selectedNode: CountryLiquidityNode | null;
+}) {
+  const map = useMap();
+  const isInitialMount = React.useRef(true);
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (selectedNode) {
+      map.flyTo(selectedNode.coordinates, Math.max(map.getZoom(), 3), {
+        duration: 0.8,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNode?.id, map]);
+
+  useEffect(() => {
+    const vp = REGION_VIEWPORTS[selectedRegion] || REGION_VIEWPORTS.ALL;
+    map.flyTo(vp.center, vp.zoom, { duration: 0.8 });
+  }, [selectedRegion, map]);
+
+  return null;
+}
+
+function CustomZoomButtons() {
+  const map = useMap();
+  return (
+    <div className="absolute right-3 top-3 z-[500] flex flex-col gap-1.5">
+      <button
+        type="button"
+        onClick={() => map.zoomIn()}
+        title="ซูมเข้า"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 text-slate-200 shadow-lg hover:border-cyan-400 hover:text-cyan-300"
+      >
+        <ZoomIn className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => map.zoomOut()}
+        title="ซูมออก"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 text-slate-200 shadow-lg hover:border-cyan-400 hover:text-cyan-300"
+      >
+        <ZoomOut className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => map.setView([24, 15], 2, { animate: true })}
+        title="ดูแผนที่ทั้งโลก"
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 text-slate-200 shadow-lg hover:border-cyan-400 hover:text-cyan-300"
+      >
+        <RotateCcw className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function buildCurvedPositions(
+  from: [number, number],
+  to: [number, number],
+  steps = 28
+): [number, number][] {
+  const midLat = (from[0] + to[0]) / 2;
+  const midLng = (from[1] + to[1]) / 2;
+  const dLat = to[0] - from[0];
+  const dLng = to[1] - from[1];
+  const offsetLat = midLat + Math.min(18, Math.max(-18, Math.abs(dLng) * 0.14));
+  const offsetLng = midLng - dLat * 0.12;
+
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lat = (1 - t) * (1 - t) * from[0] + 2 * (1 - t) * t * offsetLat + t * t * to[0];
+    const lng = (1 - t) * (1 - t) * from[1] + 2 * (1 - t) * t * offsetLng + t * t * to[1];
+    pts.push([lat, lng]);
+  }
+  return pts;
+}
+
+export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
+  nodes,
+  allNodes,
+  currents,
+  forecastsByNode,
+  horizon,
+  selectedRegion,
+  selectedAssetFilter,
+  selectedNodeId,
+  onSelectNode,
+  showCurrents,
+  onToggleCurrents,
+}) => {
+  const allNodeMap = useMemo(() => {
+    const m = new Map<string, CountryLiquidityNode>();
+    allNodes.forEach((n) => m.set(n.id, n));
+    return m;
+  }, [allNodes]);
+
+  const visibleIds = useMemo(() => new Set(nodes.map((n) => n.id)), [nodes]);
+  const selectedNode = selectedNodeId ? allNodeMap.get(selectedNodeId) ?? null : null;
+
+  return (
+    <div className="relative h-[560px] w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950 shadow-2xl">
+      {/* แถบคำแนะนำด้านบนซ้าย */}
+      <div className="absolute left-3 top-3 z-[500] flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onToggleCurrents}
+          className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition ${
+            showCurrents
+              ? 'border-cyan-500/60 bg-cyan-950/85 text-cyan-200'
+              : 'border-slate-700 bg-slate-900/85 text-slate-400 hover:text-white'
+          }`}
+        >
+          <Waves className="h-3.5 w-3.5 text-cyan-400" />
+          <span>{showCurrents ? 'แสดงเส้นเงินไหล' : 'ซ่อนเส้นเงินไหล'}</span>
+        </button>
+
+        <div className="hidden sm:block rounded-xl border border-slate-800/90 bg-slate-950/85 px-3 py-1.5 text-xs text-slate-300 shadow-lg backdrop-blur">
+          คลิกที่ประเทศใดก็ได้เพื่อดูคำทำนายด้านขวา
+        </div>
+      </div>
+
+      <MapContainer
+        center={[24, 15]}
+        zoom={2}
+        minZoom={2}
+        maxZoom={7}
+        scrollWheelZoom={true}
+        zoomControl={false}
+        worldCopyJump={true}
+        className="h-full w-full bg-[#060d18]"
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          className="ocean-dark-tiles"
+        />
+
+        <MapViewportController selectedRegion={selectedRegion} selectedNode={selectedNode} />
+        <CustomZoomButtons />
+
+        {/* วาดเส้นกระแสน้ำเงินทุน (คงเส้นข้ามภูมิภาคไว้แม้จะกรองดูเฉพาะทวีป) */}
+        {showCurrents &&
+          currents.map((arc) => {
+            const fromNode = allNodeMap.get(arc.fromNodeId);
+            const toNode = allNodeMap.get(arc.toNodeId);
+            if (!fromNode || !toNode) return null;
+            if (!visibleIds.has(arc.fromNodeId) && !visibleIds.has(arc.toNodeId)) {
+              return null;
+            }
+            if (selectedAssetFilter !== 'ALL' && arc.dominantAsset !== selectedAssetFilter) {
+              return null;
+            }
+            const curvePts = buildCurvedPositions(fromNode.coordinates, toNode.coordinates);
+            const assetMeta = ASSET_META[arc.dominantAsset];
+
+            return (
+              <React.Fragment key={arc.id}>
+                <Polyline
+                  positions={curvePts}
+                  pathOptions={{
+                    color: assetMeta.accentColor,
+                    weight: 3.5,
+                    opacity: 0.2,
+                  }}
+                />
+                <Polyline
+                  positions={curvePts}
+                  pathOptions={{
+                    color: assetMeta.accentColor,
+                    weight: 2.2,
+                    opacity: 0.85,
+                    dashArray: '7 9',
+                    className: 'ocean-current-line',
+                  }}
+                >
+                  <Tooltip sticky>
+                    <div className="text-xs">
+                      <div className="font-bold text-slate-900">
+                        {fromNode.nameTh} → {toNode.nameTh}
+                      </div>
+                      <div className="mt-0.5 text-slate-700">{arc.reasonTh}</div>
+                    </div>
+                  </Tooltip>
+                </Polyline>
+              </React.Fragment>
+            );
+          })}
+
+        {/* วาดวงกลม Heatmap และกล่องข้อมูลประเทศแบบคลีน เข้าใจง่าย */}
+        {nodes.map((node) => {
+          const forecast = forecastsByNode[node.id];
+          const activeFlow =
+            horizon === 'NOW' ? node.netFlowScore : forecast?.projectedNetFlowScore ?? node.netFlowScore;
+
+          const filteredAssetFlow =
+            selectedAssetFilter !== 'ALL'
+              ? horizon === 'NOW'
+                ? node.assets.find((a) => a.assetClass === selectedAssetFilter)?.flowScore
+                : forecast?.projectedAssetFlows?.[selectedAssetFilter]
+              : undefined;
+
+          const effectiveFlow = filteredAssetFlow ?? activeFlow;
+          const heatColor = getFlowHeatColor(effectiveFlow);
+          const outerRadius = Math.max(20, Math.sqrt(node.globalM2SharePct) * 11);
+          const isSelected = selectedNodeId === node.id;
+
+          const sortedAssets = [...node.assets]
+            .filter((a) => a.sharePct > 0)
+            .map((a) => ({
+              ...a,
+              displayPct:
+                horizon === 'NOW'
+                  ? a.sharePct
+                  : forecast?.projectedAssetProbabilities[a.assetClass] ?? a.sharePct,
+            }))
+            .sort((a, b) => b.displayPct - a.displayPct);
+
+          const dominantAsset = sortedAssets[0];
+          const weakestAsset =
+            sortedAssets.length > 1 ? sortedAssets[sortedAssets.length - 1] : null;
+
+          const domMeta = dominantAsset ? ASSET_META[dominantAsset.assetClass] : ASSET_META.cash;
+          const weakMeta = weakestAsset ? ASSET_META[weakestAsset.assetClass] : null;
+          const flagSvg = getCountryFlagSvgHtml(node.id);
+          const shortName = getShortCountryName(node);
+
+          const cardHtml = `
+            <div class="ocean-node-card ${
+              isSelected ? 'ring-2 ring-cyan-400 scale-105' : ''
+            }" style="border-color: ${isSelected ? '#22d3ee' : heatColor + '99'};">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="inline-flex items-center gap-1.5 font-bold text-[11px] text-white truncate">
+                  ${flagSvg}
+                  <span class="truncate">${shortName}</span>
+                </span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0" style="background:${heatColor}33; color:${
+            effectiveFlow >= 0 ? '#6ee7b7' : '#fda4af'
+          }">
+                  ${
+                    horizon === 'NOW'
+                      ? `${node.globalM2SharePct}%`
+                      : `${forecast?.inflowProbabilityPct ?? 50}%`
+                  }
+                </span>
+              </div>
+              <div class="mt-1 flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-bold bg-slate-800/95 text-white" style="border: 1px solid ${domMeta.accentColor}88">
+                  <span>${domMeta.emoji}</span>
+                  <span>${domMeta.shortTh} ${dominantAsset?.displayPct ?? 0}%</span>
+                </span>
+                ${
+                  weakMeta && weakestAsset
+                    ? `<span class="inline-flex items-center rounded px-1 py-0.5 text-[9.5px] text-slate-400 opacity-45" title="สัดส่วนน้อยสุด: ${weakMeta.labelTh}">
+                        ${weakMeta.emoji}${weakestAsset.displayPct}%
+                      </span>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+
+          const anchorOffsets: Record<string, [number, number]> = {
+            uk: [95, 52],
+            eu: [55, 22],
+            ch: [70, -8],
+            cn: [72, 48],
+            jp: [18, 30],
+            in: [122, 18],
+            th: [28, 34],
+            asean: [42, -12],
+            me: [115, 26],
+          };
+          const [ax, ay] = anchorOffsets[node.id] ?? [72, 24];
+
+          const divIcon = L.divIcon({
+            html: cardHtml,
+            className: 'ocean-div-icon',
+            iconSize: [148, 50],
+            iconAnchor: [ax, ay],
+          });
+
+          return (
+            <React.Fragment key={node.id}>
+              <CircleMarker
+                center={node.coordinates}
+                radius={outerRadius * 1.4}
+                pathOptions={{
+                  fillColor: heatColor,
+                  fillOpacity: 0.18,
+                  stroke: false,
+                }}
+                eventHandlers={{ click: () => onSelectNode(node.id) }}
+              />
+              <CircleMarker
+                center={node.coordinates}
+                radius={outerRadius}
+                pathOptions={{
+                  fillColor: heatColor,
+                  fillOpacity: 0.42,
+                  color: isSelected ? '#22d3ee' : heatColor,
+                  weight: isSelected ? 2.5 : 1.2,
+                }}
+                eventHandlers={{ click: () => onSelectNode(node.id) }}
+              />
+              <Marker
+                position={node.coordinates}
+                icon={divIcon}
+                eventHandlers={{ click: () => onSelectNode(node.id) }}
+              >
+                <Tooltip direction="top" offset={[0, -24]}>
+                  <div className="max-w-[230px] text-xs">
+                    <div className="font-bold text-slate-900">
+                      {node.nameTh} (${node.m2AmountTrillionUsd} ล้านล้าน)
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-700">{node.summaryTh}</div>
+                  </div>
+                </Tooltip>
+              </Marker>
+            </React.Fragment>
+          );
+        })}
+      </MapContainer>
+
+      {/* คำอธิบายสั้นๆ เข้าใจง่าย */}
+      <div className="absolute bottom-3 left-3 z-[500] flex flex-wrap items-center gap-3 rounded-xl border border-slate-800/90 bg-slate-950/90 px-3.5 py-2 text-xs text-slate-300 shadow-lg backdrop-blur">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          <span>สีเขียว = เงินไหลเข้า</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-500" />
+          <span>สีแดง = เงินไหลออก</span>
+        </div>
+        <span className="hidden sm:inline text-slate-600">|</span>
+        <span className="hidden sm:inline text-slate-400">
+          วงกลมใหญ่ = ปริมาณเงินมาก • ไอคอนจาง = สินทรัพย์อ่อนแอ
+        </span>
+      </div>
+    </div>
+  );
+};
