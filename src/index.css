@@ -1,13 +1,33 @@
 @import "tailwindcss";
 
 @keyframes oceanFlowDash {
-  to {
-    stroke-dashoffset: -32;
+  0% {
+    stroke-dashoffset: 44;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes oceanArrowPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
   }
 }
 
 .ocean-current-line {
-  animation: oceanFlowDash 1.6s linear infinite;
+  stroke-dasharray: 12 10 !important;
+  animation: oceanFlowDash 1.1s linear infinite !important;
+}
+
+.ocean-arrow-head {
+  animation: oceanArrowPulse 1.1s ease-in-out infinite;
+  transform-origin: center center;
 }
 
 .ocean-div-icon {

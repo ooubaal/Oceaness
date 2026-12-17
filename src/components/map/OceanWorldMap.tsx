@@ -130,6 +130,26 @@ function buildCurvedPositions(
   return pts;
 }
 
+/**
+ * คำนวณพิกัดและมุมหมุนของหัวลูกศร (องศาตามแกนหน้าจอ Mercator) ณ จุด t บนเส้นโค้ง
+ */
+function getArrowPoseAt(curvePts: [number, number][], ratio: number): {
+  pos: [number, number];
+  angleDeg: number;
+} {
+  const idx = Math.max(1, Math.min(curvePts.length - 2, Math.round((curvePts.length - 1) * ratio)));
+  const prev = curvePts[idx - 1];
+  const curr = curvePts[idx];
+  const next = curvePts[idx + 1];
+
+  const latRad = (curr[0] * Math.PI) / 180;
+  const dx = next[1] - prev[1];
+  const dy = -(next[0] - prev[0]) / Math.max(0.2, Math.cos(latRad)); // แปลงเป็นแกน Y ลงล่างของหน้าจอ
+  const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+  return { pos: curr, angleDeg };
+}
+
 export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
   nodes,
   allNodes,
@@ -207,6 +227,26 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
             }
             const curvePts = buildCurvedPositions(fromNode.coordinates, toNode.coordinates);
             const assetMeta = ASSET_META[arc.dominantAsset];
+            const arrow1 = getArrowPoseAt(curvePts, 0.36);
+            const arrow2 = getArrowPoseAt(curvePts, 0.72);
+
+            const makeArrowIcon = (angleDeg: number, delaySec: number) =>
+              L.divIcon({
+                className: 'ocean-div-icon',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10],
+                html: `<div style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;transform:rotate(${angleDeg.toFixed(
+                  1
+                )}deg);">
+                  <svg class="ocean-arrow-head" style="animation-delay:${delaySec}s;filter:drop-shadow(0 0 5px ${
+                  assetMeta.accentColor
+                });" width="16" height="16" viewBox="0 0 16 16">
+                    <path d="M2 2.5 L14 8 L2 13.5 L5.2 8 Z" fill="${
+                      assetMeta.accentColor
+                    }" stroke="#040914" stroke-width="1"/>
+                  </svg>
+                </div>`,
+              });
 
             return (
               <React.Fragment key={arc.id}>
@@ -214,17 +254,17 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
                   positions={curvePts}
                   pathOptions={{
                     color: assetMeta.accentColor,
-                    weight: 3.5,
-                    opacity: 0.2,
+                    weight: 6,
+                    opacity: 0.22,
                   }}
                 />
                 <Polyline
                   positions={curvePts}
                   pathOptions={{
                     color: assetMeta.accentColor,
-                    weight: 2.2,
-                    opacity: 0.85,
-                    dashArray: '7 9',
+                    weight: 3,
+                    opacity: 0.95,
+                    dashArray: '12 10',
                     className: 'ocean-current-line',
                   }}
                 >
@@ -237,6 +277,8 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
                     </div>
                   </Tooltip>
                 </Polyline>
+                <Marker position={arrow1.pos} icon={makeArrowIcon(arrow1.angleDeg, 0)} interactive={false} />
+                <Marker position={arrow2.pos} icon={makeArrowIcon(arrow2.angleDeg, 0.55)} interactive={false} />
               </React.Fragment>
             );
           })}
