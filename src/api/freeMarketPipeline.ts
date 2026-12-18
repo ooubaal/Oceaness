@@ -73,6 +73,10 @@ const BASELINE_FX_VS_USD: Record<string, number> = {
   SGD: 1.34,
   THB: 34.15,
   BRL: 5.85,
+  KRW: 1405.0,
+  AUD: 1.54,
+  CAD: 1.4,
+  ZAR: 18.1,
 };
 
 async function fetchWithTimeout(
@@ -383,6 +387,7 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
     let flowAdj = liveFxChangePct * 4;
     if (node.id === 'ch') flowAdj += marketResult.goldChange24h * 5;
     if (node.id === 'th') flowAdj += marketResult.goldChange24h * 2.5;
+    if (node.id === 'au-ca' || node.id === 'za') flowAdj += marketResult.goldChange24h * 2.4;
     if (node.id === 'global-digital') {
       flowAdj += marketResult.btcChange24h * 4 + marketResult.goldChange24h * 2;
     }
@@ -481,7 +486,7 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
         {
           name: 'World Bank + Global Equity Cache',
           status: macroCachedOk ? 'cached' : 'fallback',
-          freshnessLabel: 'GDP/CPI & 11 Indices',
+          freshnessLabel: 'GDP/CPI & 14 Indices',
         },
       ],
     },

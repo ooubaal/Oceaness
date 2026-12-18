@@ -4,15 +4,15 @@ import {
   CountryLiquidityNode,
   EconomicCyclePhase,
   GlobalMacroCompass,
-  RegionId,
+  RegionFilterId,
 } from '../../types/liquidity';
 import { CountryFlag } from '../common/CountryFlag';
-import { getShortCountryName } from '../../utils/formatters';
+import { getShortCountryName, nodeMatchesRegionFilter } from '../../utils/formatters';
 
 interface GlobalLiquidityCompassBarProps {
   compass: GlobalMacroCompass;
   allNodes: CountryLiquidityNode[];
-  selectedRegion: RegionId | 'ALL';
+  selectedRegion: RegionFilterId;
   selectedNode: CountryLiquidityNode;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -29,8 +29,11 @@ const SIMPLE_PHASES: Array<{ id: EconomicCyclePhase; labelTh: string }> = [
   { id: 'contraction', labelTh: '4.หลบภัย' },
 ];
 
-const REGION_TITLES: Record<RegionId | 'ALL', string> = {
+const REGION_TITLES: Record<RegionFilterId, string> = {
   ALL: 'โลก',
+  ASEAN: 'อาเซียน',
+  BRICS: ' BRICS+',
+  G7: ' G7',
   APAC: 'เอเชีย',
   NA: 'อเมริกา',
   EU: 'ยุโรป',
@@ -70,10 +73,7 @@ export const GlobalLiquidityCompassBar: React.FC<GlobalLiquidityCompassBarProps>
   historicalLabel,
 }) => {
   const regionNodes = useMemo(
-    () =>
-      selectedRegion === 'ALL'
-        ? allNodes
-        : allNodes.filter((n) => n.region === selectedRegion),
+    () => allNodes.filter((n) => nodeMatchesRegionFilter(n, selectedRegion)),
     [allNodes, selectedRegion]
   );
 

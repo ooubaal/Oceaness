@@ -1,5 +1,9 @@
 export type RegionId = 'NA' | 'EU' | 'APAC' | 'EM' | 'GLOBAL';
 
+export type MacroBlocId = 'ASEAN' | 'BRICS' | 'G7';
+
+export type RegionFilterId = 'ALL' | RegionId | MacroBlocId;
+
 export type AssetClassId =
   | 'equities'
   | 'bonds'
@@ -45,6 +49,7 @@ export interface CountryLiquidityNode {
   nameEn: string;
   flag: string;
   region: RegionId;
+  blocs?: MacroBlocId[];
   coordinates: [number, number]; // [lat, lng]
   globalM2SharePct: number;      // สัดส่วนต่อสภาพคล่องโลก (รวมทุกโหนด = 100%)
   m2AmountTrillionUsd: number;   // มูลค่าสภาพคล่องโดยประมาณ (ล้านล้านดอลลาร์)

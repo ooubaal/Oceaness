@@ -129,4 +129,25 @@ export const COUNTRY_EQUITY_SUBSECTORS = {
     { id: 'la-energy', nameTh: 'พลังงาน & น้ำมันบราซิล (Petrobras)', symbol: 'PBR' },
     { id: 'la-mex', nameTh: 'อุตสาหกรรมย้ายฐานการผลิตเม็กซิโก', symbol: 'EWW' },
   ],
+  'kr-tw': [
+    { id: 'tw-tsmc', nameTh: 'ผลิตชิป AI & Foundry อันดับ 1 โลก (TSMC)', symbol: 'TSM' },
+    { id: 'kr-semi', nameTh: 'หน่วยความจำ HBM & อิเล็กทรอนิกส์เกาหลี (MSCI Korea)', symbol: 'EWY' },
+    { id: 'tw-tech', nameTh: 'ฮาร์ดแวร์เซิร์ฟเวอร์ AI & ซัพพลายเชนไต้หวัน (MSCI Taiwan)', symbol: 'EWT' },
+    { id: 'kr-bank', nameTh: 'สถาบันการเงินเกาหลีใต้ Value-Up (KB Financial)', symbol: 'KB' },
+    { id: 'global-semi', nameTh: 'ห่วงโซ่เซมิคอนดักเตอร์โลกเชื่อมเอเชีย', symbol: 'SOXX' },
+  ],
+  'au-ca': [
+    { id: 'au-mining', nameTh: 'เหมืองแร่เหล็ก & ทองแดงอันดับ 1 โลก (BHP)', symbol: 'BHP' },
+    { id: 'ca-bank', nameTh: 'ธนาคารพาณิชย์ใหญ่สุดแคนาดา (Royal Bank)', symbol: 'RY' },
+    { id: 'ca-energy', nameTh: 'พลังงานน้ำมัน & ก๊าซธรรมชาติแคนาดา (CNQ)', symbol: 'CNQ' },
+    { id: 'au-broad', nameTh: 'หุ้นปันผลและทรัพยากรออสเตรเลีย (MSCI Australia)', symbol: 'EWA' },
+    { id: 'ca-broad', nameTh: 'หุ้นพลังงาน การเงิน & เหมืองแร่แคนาดา (MSCI Canada)', symbol: 'EWC' },
+  ],
+  za: [
+    { id: 'za-gold', nameTh: 'เหมืองทองคำแอฟริกาใต้ (Gold Fields)', symbol: 'GFI' },
+    { id: 'za-pgm', nameTh: 'เหมืองแพลทินัม & โลหะแบตเตอรี่ (Sibanye)', symbol: 'SBSW' },
+    { id: 'za-broad', nameTh: 'ธนาคาร ค้าปลีก & สื่อสารแอฟริกาใต้ (MSCI SA)', symbol: 'EZA' },
+    { id: 'af-pan', nameTh: 'ดัชนีตลาดหุ้นรวมทวีปแอฟริกา (Pan-Africa)', symbol: 'AFK' },
+    { id: 'za-metals', nameTh: 'กลุ่มเหมืองแร่อุตสาหกรรมและทรัพยากรโลก', symbol: 'PICK' },
+  ],
 };

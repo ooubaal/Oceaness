@@ -4,6 +4,7 @@ import historyJson from '../../../public/cache/forecast-history.json';
 import { BASE_CURRENT_NODES, DEFAULT_LIVE_COMPASS } from '../../data/historicalSnapshots';
 import { QUARTERLY_SNAPSHOTS } from '../../data/quarterlyTimeline';
 import { computeAllNodeForecasts, detectLiquidityAnomalies } from '../probabilityEngine';
+import { getShortCountryName, nodeMatchesRegionFilter } from '../formatters';
 import { buildExecutiveHighlight } from '../../components/highlight/HighlightForNowBanner';
 import {
   ORDERED_HORIZONS,
@@ -14,16 +15,16 @@ import { CountryLiquidityNode, ForecastHorizon } from '../../types/liquidity';
 const ALL_HORIZONS: ForecastHorizon[] = ['NOW', '1M', '3M', '6M', '12M'];
 
 describe('Oceaness Financial & Mathematical Invariants', () => {
-  it('1. ผลรวมสัดส่วน M2 โลกของทั้ง 12 ภูมิภาคต้องเท่ากับ 100.0% พอดี', () => {
+  it('1. ผลรวมสัดส่วน M2 โลกของทั้ง 15 ภูมิภาคต้องเท่ากับ 100.0% พอดี (ไม่นับเงินซ้ำ)', () => {
     const totalGlobalShare = BASE_CURRENT_NODES.reduce(
       (sum, node) => sum + node.globalM2SharePct,
       0
     );
     expect(totalGlobalShare).toBeCloseTo(100.0, 2);
-    expect(BASE_CURRENT_NODES.length).toBe(12);
+    expect(BASE_CURRENT_NODES.length).toBe(15);
   });
 
-  it('2. ผลรวมสัดส่วนสินทรัพย์ภายในแต่ละประเทศต้องครบ 100% ทุกไตรมาส (28 ไตรมาส x 12 ประเทศ x 5 กรอบเวลา = 1,680 กรณี)', () => {
+  it('2. ผลรวมสัดส่วนสินทรัพย์ภายในแต่ละประเทศต้องครบ 100% ทุกไตรมาส (28 ไตรมาส x 15 ประเทศ x 5 กรอบเวลา = 2,100 กรณี)', () => {
     expect(QUARTERLY_SNAPSHOTS.length).toBe(28);
 
     for (const snap of QUARTERLY_SNAPSHOTS) {
@@ -151,9 +152,9 @@ describe('Oceaness Financial & Mathematical Invariants', () => {
     }
   });
 
-  it('6. ไฟล์แคช FRED/WorldBank และสมุดบันทึก Forward-Testing ต้องมีโครงสร้างถูกต้องพร้อมใช้งาน', () => {
+  it('6. ไฟล์แคช FRED/WorldBank และสมุดบันทึก Forward-Testing ต้องมีโครงสร้างถูกต้องครบ 14 ตลาดหุ้นโลก', () => {
     expect(snapshotJson.globalM2TrillionUsd).toBeGreaterThan(80);
-    expect(Object.keys(snapshotJson.countries).length).toBe(11);
+    expect(Object.keys(snapshotJson.countries).length).toBe(14);
     expect(Array.isArray(historyJson.cohorts)).toBe(true);
     expect(historyJson.totalCohortsLogged).toBeGreaterThanOrEqual(1);
 
@@ -216,5 +217,23 @@ describe('Oceaness Financial & Mathematical Invariants', () => {
     for (let i = 1; i < thEquities.length; i++) {
       expect(thEquities[i - 1].flowScore).toBeGreaterThanOrEqual(thEquities[i].flowScore);
     }
+
+    // ตรวจสอบกลุ่มย่อยของ 3 โหนดใหม่ (เกาหลี/ไต้หวัน, ออสฯ/แคนาดา, แอฟริกาใต้)
+    expect(subs.countryEquities['kr-tw'].length).toBeGreaterThanOrEqual(4);
+    expect(subs.countryEquities['au-ca'].length).toBeGreaterThanOrEqual(4);
+    expect(subs.countryEquities.za.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('10. ตัวกรองกลุ่มขั้วอำนาจ (ASEAN, BRICS+, G7) ต้องจับคู่ประเทศถูกต้องโดยไม่นับ M2 ซ้ำ', () => {
+    const aseanIds = BASE_CURRENT_NODES.filter((n) => nodeMatchesRegionFilter(n, 'ASEAN')).map((n) => n.id);
+    const bricsIds = BASE_CURRENT_NODES.filter((n) => nodeMatchesRegionFilter(n, 'BRICS')).map((n) => n.id);
+    const g7Ids = BASE_CURRENT_NODES.filter((n) => nodeMatchesRegionFilter(n, 'G7')).map((n) => n.id);
+
+    expect(aseanIds.sort()).toEqual(['asean', 'th']);
+    expect(bricsIds.sort()).toEqual(['cn', 'in', 'latam', 'me', 'za']);
+    expect(g7Ids.sort()).toEqual(['au-ca', 'eu', 'jp', 'uk', 'us']);
+
+    const aseanNode = BASE_CURRENT_NODES.find((n) => n.id === 'asean')!;
+    expect(getShortCountryName(aseanNode)).toBe('สิงคโปร์/อาเซียน');
   });
 });

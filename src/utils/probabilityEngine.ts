@@ -76,12 +76,15 @@ const STRUCTURAL_FACTOR: Record<string, number> = {
   eu: -16,
   uk: -10,
   jp: 3,
+  'kr-tw': 14,
   ch: -2,
   in: 18,
+  'au-ca': 5,
   th: 3,
   asean: 12,
   me: 8,
   latam: -14,
+  za: -12,
   'global-digital': 18,
 };
 
@@ -375,7 +378,7 @@ function buildForecastFromBalance(
       : '';
 
   const driversTh = [
-    `${gdpDriver}M2 พื้นที่โต +${node.m2YoYGrowthPct}% vs เฉลี่ยโลก +${compass.globalM2YoYPct}% (สมดุล Zero-Sum 12 ภูมิภาค)`,
+    `${gdpDriver}M2 พื้นที่โต +${node.m2YoYGrowthPct}% vs เฉลี่ยโลก +${compass.globalM2YoYPct}% (สมดุล Zero-Sum ทั่วโลก)`,
     `พันธบัตร 10 ปี ${node.tenYearYieldPct}% หักเงินเฟ้อเหลือ Real Yield ${realYieldPct >= 0 ? '+' : ''}${realYieldPct}%`,
     `เทียบสถิติวัฏจักรในอดีต ${matchedHistoricalRegimes} รอบ (ความแม่นยำย้อนหลัง ${backtestWinRatePct}%)`,
   ];

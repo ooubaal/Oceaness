@@ -7,7 +7,7 @@ import {
   ForecastPrediction,
   GlobalMacroCompass,
   OceanCurrentArc,
-  RegionId,
+  RegionFilterId,
 } from './types/liquidity';
 import { QUARTERLY_SNAPSHOTS } from './data/quarterlyTimeline';
 import { loadHybridLiquidityData } from './api/freeMarketPipeline';
@@ -16,6 +16,7 @@ import {
   detectLiquidityAnomalies,
 } from './utils/probabilityEngine';
 import { ASSET_META } from './utils/colorScale';
+import { nodeMatchesRegionFilter } from './utils/formatters';
 import { GlobalLiquidityCompassBar } from './components/compass/GlobalLiquidityCompassBar';
 import { HighlightForNowBanner } from './components/highlight/HighlightForNowBanner';
 import { CountryForecastInspector } from './components/inspector/CountryForecastInspector';
@@ -37,12 +38,20 @@ const CycleBoardView = lazy(() =>
 
 type ViewMode = 'map' | 'treemap' | 'cycle';
 
-const REGION_OPTIONS: Array<{ id: RegionId | 'ALL'; labelTh: string }> = [
-  { id: 'ALL', labelTh: 'ทั่วโลก' },
-  { id: 'APAC', labelTh: 'เอเชีย' },
-  { id: 'NA', labelTh: 'อเมริกา' },
-  { id: 'EU', labelTh: 'ยุโรป' },
-  { id: 'EM', labelTh: 'ตลาดเกิดใหม่' },
+const REGION_OPTIONS: Array<{
+  id: RegionFilterId;
+  labelTh: string;
+  titleTh: string;
+  isBloc?: boolean;
+}> = [
+  { id: 'ALL', labelTh: 'ทั่วโลก', titleTh: 'ดูทุกภูมิภาคทั่วโลก (15 โหนด = 100% M2)' },
+  { id: 'ASEAN', labelTh: 'ASEAN', titleTh: 'กลุ่มอาเซียน (ประเทศไทย + สิงคโปร์ & อาเซียน)', isBloc: true },
+  { id: 'BRICS', labelTh: 'BRICS+', titleTh: 'กลุ่มขั้วอำนาจ BRICS+ (จีน อินเดีย บราซิล แอฟริกาใต้ ตะวันออกกลาง)', isBloc: true },
+  { id: 'G7', labelTh: 'G7', titleTh: 'กลุ่ม G7 & พันธมิตรตะวันตก (สหรัฐฯ ยูโรโซน ญี่ปุ่น อังกฤษ แคนาดา/ออสเตรเลีย)', isBloc: true },
+  { id: 'APAC', labelTh: 'เอเชีย', titleTh: 'ภูมิภาคเอเชีย-แปซิฟิก' },
+  { id: 'NA', labelTh: 'อเมริกา', titleTh: 'ทวีปอเมริกาเหนือ' },
+  { id: 'EU', labelTh: 'ยุโรป', titleTh: 'ทวีปยุโรป & สวิตเซอร์แลนด์' },
+  { id: 'EM', labelTh: 'เกิดใหม่', titleTh: 'ตลาดเกิดใหม่ (Emerging Markets)' },
 ];
 
 export const App: React.FC = () => {
@@ -54,7 +63,7 @@ export const App: React.FC = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [viewMode, setViewMode] = useState<ViewMode>('map');
-  const [selectedRegion, setSelectedRegion] = useState<RegionId | 'ALL'>('ALL');
+  const [selectedRegion, setSelectedRegion] = useState<RegionFilterId>('ALL');
   const [selectedAssetFilter, setSelectedAssetFilter] = useState<AssetClassId | 'ALL'>('ALL');
   const [horizon, setHorizon] = useState<ForecastHorizon>('NOW');
   const [selectedNodeId, setSelectedNodeId] = useState<string>('th');
@@ -110,8 +119,7 @@ export const App: React.FC = () => {
   const isHistoricalMode = currentSnapshot.id !== 'live-current';
 
   const filteredNodes = useMemo(() => {
-    if (selectedRegion === 'ALL') return currentSnapshot.nodes;
-    return currentSnapshot.nodes.filter((n) => n.region === selectedRegion);
+    return currentSnapshot.nodes.filter((n) => nodeMatchesRegionFilter(n, selectedRegion));
   }, [currentSnapshot.nodes, selectedRegion]);
 
   // คำนวณพยากรณ์ Zero-Sum ครบทั้ง 5 กรอบเวลาล่วงหน้า (NOW, 1M, 3M, 6M, 12M) สำหรับวาดกราฟแนวโน้มทันทีเมื่อคลิกเลือกประเทศ
@@ -149,16 +157,20 @@ export const App: React.FC = () => {
   );
 
   const handleSelectRegion = useCallback(
-    (regId: RegionId | 'ALL') => {
+    (regId: RegionFilterId) => {
       setSelectedRegion(regId);
       if (regId === 'ALL') return;
-      // หากประเทศที่เลือกอยู่ไม่ได้อยู่ในภูมิภาคใหม่ ให้สลับไปประเทศหลักของภูมิภาคนั้นอัตโนมัติเพื่อความสอดคล้อง
+      // หากประเทศที่เลือกอยู่ไม่ได้อยู่ในภูมิภาค/กลุ่มใหม่ ให้สลับไปประเทศหลักของกลุ่มนั้นอัตโนมัติ (ถ้าเป็น ASEAN ให้โฟกัสไทยก่อน)
       const currentInRegion = currentSnapshot.nodes.some(
-        (n) => n.id === selectedNodeId && n.region === regId
+        (n) => n.id === selectedNodeId && nodeMatchesRegionFilter(n, regId)
       );
       if (!currentInRegion) {
+        if (regId === 'ASEAN') {
+          setSelectedNodeId('th');
+          return;
+        }
         const topInRegion = currentSnapshot.nodes
-          .filter((n) => n.region === regId)
+          .filter((n) => nodeMatchesRegionFilter(n, regId))
           .sort((a, b) => b.globalM2SharePct - a.globalM2SharePct)[0];
         if (topInRegion) setSelectedNodeId(topInRegion.id);
       }
@@ -170,7 +182,7 @@ export const App: React.FC = () => {
     (nodeId: string) => {
       setSelectedNodeId(nodeId);
       const target = currentSnapshot.nodes.find((n) => n.id === nodeId);
-      if (target && selectedRegion !== 'ALL' && target.region !== selectedRegion) {
+      if (target && selectedRegion !== 'ALL' && !nodeMatchesRegionFilter(target, selectedRegion)) {
         setSelectedRegion('ALL');
       }
     },
@@ -254,10 +266,15 @@ export const App: React.FC = () => {
                 <button
                   key={reg.id}
                   type="button"
+                  title={reg.titleTh}
                   onClick={() => handleSelectRegion(reg.id)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                  className={`rounded-md px-1.5 py-1 text-[10.5px] font-semibold transition ${
                     selectedRegion === reg.id
-                      ? 'bg-slate-800 text-cyan-300 ring-1 ring-cyan-500/50'
+                      ? reg.isBloc
+                        ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/60'
+                        : 'bg-slate-800 text-cyan-300 ring-1 ring-cyan-500/50'
+                      : reg.isBloc
+                      ? 'text-amber-200/80 hover:bg-slate-800/70 hover:text-amber-200'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -270,7 +287,7 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedAssetFilter('ALL')}
-                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md px-1.5 py-1 text-[10.5px] font-semibold transition ${
                   selectedAssetFilter === 'ALL'
                     ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
                     : 'text-slate-400 hover:text-white'
@@ -286,13 +303,13 @@ export const App: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedAssetFilter(assetId)}
                     title={meta.labelTh}
-                    className={`rounded-md px-1.5 py-1 text-[11px] font-medium transition ${
+                    className={`rounded-md px-1.5 py-1 text-[10.5px] font-medium transition ${
                       selectedAssetFilter === assetId
                         ? 'bg-slate-800 text-white ring-1 ring-cyan-400'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    {meta.emoji} <span className="hidden xl:inline">{meta.shortTh}</span>
+                    {meta.emoji} <span className="hidden 2xl:inline">{meta.shortTh}</span>
                   </button>
                 );
               })}

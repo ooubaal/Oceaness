@@ -16,7 +16,7 @@ import {
   ForecastHorizon,
   ForecastPrediction,
   OceanCurrentArc,
-  RegionId,
+  RegionFilterId,
 } from '../../types/liquidity';
 import { ASSET_META, getFlowHeatColor } from '../../utils/colorScale';
 import { getShortCountryName } from '../../utils/formatters';
@@ -28,7 +28,7 @@ interface OceanWorldMapProps {
   currents: OceanCurrentArc[];
   forecastsByNode: Record<string, ForecastPrediction>;
   horizon: ForecastHorizon;
-  selectedRegion: RegionId | 'ALL';
+  selectedRegion: RegionFilterId;
   selectedAssetFilter: AssetClassId | 'ALL';
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string) => void;
@@ -36,12 +36,15 @@ interface OceanWorldMapProps {
   onToggleCurrents: () => void;
 }
 
-const REGION_VIEWPORTS: Record<RegionId | 'ALL', { center: [number, number]; zoom: number }> = {
-  ALL: { center: [24, 15], zoom: 2 },
+const REGION_VIEWPORTS: Record<RegionFilterId, { center: [number, number]; zoom: number }> = {
+  ALL: { center: [20, 18], zoom: 2 },
+  ASEAN: { center: [8, 102], zoom: 4 },
+  BRICS: { center: [8, 46], zoom: 2 },
+  G7: { center: [24, 15], zoom: 2 },
   NA: { center: [39, -96], zoom: 4 },
   EU: { center: [50, 8], zoom: 4 },
-  APAC: { center: [22, 110], zoom: 3 },
-  EM: { center: [12, 42], zoom: 3 },
+  APAC: { center: [12, 118], zoom: 3 },
+  EM: { center: [6, 38], zoom: 2 },
   GLOBAL: { center: [20, -25], zoom: 3 },
 };
 
@@ -49,7 +52,7 @@ function MapViewportController({
   selectedRegion,
   selectedNode,
 }: {
-  selectedRegion: RegionId | 'ALL';
+  selectedRegion: RegionFilterId;
   selectedNode: CountryLiquidityNode | null;
 }) {
   const map = useMap();

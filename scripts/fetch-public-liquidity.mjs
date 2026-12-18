@@ -22,12 +22,15 @@ const COUNTRY_CONFIG = [
   { id: 'eu', wbCode: 'EMU', currencyCode: 'EUR', symbols: ['^STOXX50E', 'VGK'], indexName: 'Euro Stoxx 50' },
   { id: 'jp', wbCode: 'JPN', currencyCode: 'JPY', symbols: ['^N225', 'EWJ'], indexName: 'Nikkei 225' },
   { id: 'uk', wbCode: 'GBR', currencyCode: 'GBP', symbols: ['^FTSE', 'EWU'], indexName: 'FTSE 100' },
+  { id: 'kr-tw', wbCode: 'KOR', currencyCode: 'KRW', symbols: ['^KS11', '^TWII', 'EWY', 'EWT'], indexName: 'KOSPI / TAIEX Tech' },
   { id: 'ch', wbCode: 'CHE', currencyCode: 'CHF', symbols: ['^SSMI', 'EWL'], indexName: 'SMI Swiss' },
   { id: 'in', wbCode: 'IND', currencyCode: 'INR', symbols: ['^NSEI', 'INDA'], indexName: 'Nifty 50' },
+  { id: 'au-ca', wbCode: 'AUS', currencyCode: 'AUD', symbols: ['^AXJO', '^GSPTSE', 'EWA', 'EWC'], indexName: 'ASX 200 / TSX' },
   { id: 'th', wbCode: 'THA', currencyCode: 'THB', symbols: ['^SET.BK', 'THD'], indexName: 'SET / MSCI Thailand' },
-  { id: 'asean', wbCode: 'SGP', currencyCode: 'SGD', symbols: ['^STI', 'EWS'], indexName: 'STI Singapore' },
+  { id: 'asean', wbCode: 'SGP', currencyCode: 'SGD', symbols: ['^STI', 'EWS'], indexName: 'STI / ASEAN' },
   { id: 'me', wbCode: 'ARE', currencyCode: 'AED', symbols: ['UAE', 'KSA'], indexName: 'MSCI UAE / GCC' },
   { id: 'latam', wbCode: 'BRA', currencyCode: 'BRL', symbols: ['^BVSP', 'EWZ'], indexName: 'Ibovespa Brazil' },
+  { id: 'za', wbCode: 'ZAF', currencyCode: 'ZAR', symbols: ['EZA', 'AFK'], indexName: 'MSCI South Africa' },
 ];
 
 // ปริมาณเงิน M2 ในสกุลเงินท้องถิ่นโดยประมาณ (ล้านล้านหน่วยสกุลท้องถิ่น) สำหรับแปลงเป็น USD ตามเรต ECB สด
@@ -36,13 +39,17 @@ const NON_US_LOCAL_M2_POOLS = [
   { currency: 'EUR', localTrillions: 15.4, fallbackRate: 0.94, yoyPct: 2.9 },
   { currency: 'JPY', localTrillions: 1260.0, fallbackRate: 152.4, yoyPct: 1.8 },
   { currency: 'GBP', localTrillions: 3.1, fallbackRate: 0.79, yoyPct: 2.4 },
+  { currency: 'KRW', localTrillions: 4150.0, fallbackRate: 1405.0, yoyPct: 6.2 },
   { currency: 'INR', localTrillions: 265.0, fallbackRate: 84.4, yoyPct: 10.6 },
+  { currency: 'AUD', localTrillions: 3.15, fallbackRate: 1.54, yoyPct: 5.1 },
+  { currency: 'CAD', localTrillions: 2.65, fallbackRate: 1.4, yoyPct: 4.4 },
   { currency: 'CHF', localTrillions: 1.15, fallbackRate: 0.88, yoyPct: 2.1 },
   { currency: 'THB', localTrillions: 26.2, fallbackRate: 34.1, yoyPct: 3.4 },
   { currency: 'SGD', localTrillions: 0.85, fallbackRate: 1.34, yoyPct: 4.5 },
   { currency: 'BRL', localTrillions: 6.4, fallbackRate: 5.85, yoyPct: 8.2 },
+  { currency: 'ZAR', localTrillions: 5.4, fallbackRate: 18.1, yoyPct: 7.4 },
 ];
-const OTHER_ROW_USD_TRILLIONS = 13.8; // ตะวันออกกลาง แคนาดา ออสเตรเลีย เกาหลี ไต้หวัน และพูลออฟชอร์
+const OTHER_ROW_USD_TRILLIONS = 6.6; // ไต้หวัน ตะวันออกกลาง (GCC) อาเซียนอื่น แอฟริกาอื่น และพูลออฟชอร์
 
 async function fetchTextSafe(url, timeoutMs = 8000) {
   const controller = new AbortController();
@@ -114,21 +121,33 @@ async function fetchFredSeries(seriesId, limit = 15) {
 }
 
 async function fetchWorldBankIndicator(indicatorCode) {
-  const codes = COUNTRY_CONFIG.map((c) => c.wbCode).join(';');
-  const url = `https://api.worldbank.org/v2/country/${codes}/indicator/${indicatorCode}?format=json&mrv=3&per_page=100`;
-  const data = await fetchJsonSafe(url);
   const result = {};
-  if (Array.isArray(data) && Array.isArray(data[1])) {
-    for (const row of data[1]) {
-      const iso3 = row.countryiso3code || row.country?.id;
-      if (!iso3 || row.value == null) continue;
-      if (!result[iso3] || Number(row.date) > Number(result[iso3].year)) {
-        result[iso3] = {
-          value: Number(Number(row.value).toFixed(2)),
-          year: row.date,
-        };
-      }
-    }
+  const allCodes = COUNTRY_CONFIG.map((c) => c.wbCode);
+  // ดึงแบบ Single-Country URL ทีละ 3 ประเทศพร้อมระบบ Retry 2 ครั้ง (ป้องกัน World Bank Gateway 502 ชั่วคราว)
+  for (let i = 0; i < allCodes.length; i += 3) {
+    const batch = allCodes.slice(i, i + 3);
+    await Promise.all(
+      batch.map(async (code) => {
+        const url = `https://api.worldbank.org/v2/country/${code}/indicator/${indicatorCode}?format=json&mrv=4`;
+        let data = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          data = await fetchJsonSafe(url);
+          if (Array.isArray(data) && Array.isArray(data[1])) break;
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+        }
+        if (Array.isArray(data) && Array.isArray(data[1])) {
+          for (const row of data[1]) {
+            if (row.value == null) continue;
+            if (!result[code] || Number(row.date) > Number(result[code].year)) {
+              result[code] = {
+                value: Number(Number(row.value).toFixed(2)),
+                year: row.date,
+              };
+            }
+          }
+        }
+      })
+    );
   }
   return result;
 }
@@ -222,7 +241,7 @@ function classifyEconomicCycle(gdpPct, inflationPct, equity3mPct) {
 }
 
 async function main() {
-  console.log('Fetching live FRED M2/Balance Sheet, World Bank Macro, 11 Equity Indices, FX, Gold & BTC...');
+  console.log(`Fetching live FRED M2/Balance Sheet, World Bank Macro, ${COUNTRY_CONFIG.length} Equity Indices, FX, Gold & BTC...`);
 
   let goldBaselineUsd = 3667;
   let btcBaselineUsd = 45862;
@@ -234,7 +253,7 @@ async function main() {
   let centralBankBalanceSheetTrend = 'expanding';
   let fredSourceMode = 'fallback';
 
-  const [fxData, binData, fredM2, fredWalcl, fredDgs10, tnxData, wbGdp, wbCpi] =
+  const [fxData, binData, fredM2, fredWalcl, fredDgs10, tnxData] =
     await Promise.all([
       fetchJsonSafe('https://api.frankfurter.dev/v1/latest?base=USD'),
       fetchJsonSafe(
@@ -244,9 +263,11 @@ async function main() {
       fetchFredSeries('WALCL', 16),   // Fed Total Assets (Millions of Dollars, Weekly)
       fetchFredSeries('DGS10', 10),   // 10-Year Treasury Constant Maturity Rate (Daily)
       fetchYahooIndex3M('^TNX'),
-      fetchWorldBankIndicator('NY.GDP.MKTP.KD.ZG'),
-      fetchWorldBankIndicator('FP.CPI.TOTL.ZG'),
     ]);
+
+  // ดึง World Bank GDP และ CPI ต่อกันเพื่อไม่ให้ยิง Concurrent เกินขีดจำกัดของ World Bank Gateway
+  const wbGdp = await fetchWorldBankIndicator('NY.GDP.MKTP.KD.ZG');
+  const wbCpi = await fetchWorldBankIndicator('FP.CPI.TOTL.ZG');
 
   const fxRates = fxData?.rates || {};
   if (fxData?.rates) {
@@ -310,7 +331,17 @@ async function main() {
   const globalM2TrillionUsd = Number((usM2TrillionUsd + nonUsUsdTrillions).toFixed(1));
   const globalM2YoYPct = Number((weightedYoYSum / globalM2TrillionUsd).toFixed(1));
 
-  // ดึงดัชนีหุ้นจริงของทั้ง 11 ประเทศ/ตลาด
+  // โหลดข้อมูลแคชรอบก่อนหน้าเผื่อกรณี World Bank บางประเทศติด 502 ชั่วคราว จะได้ไม่ทับค่า GDP/CPI จริงที่เคยดึงสำเร็จเป็น null
+  const outPath = path.resolve('public/cache/liquidity-snapshot.json');
+  let prevCountries = {};
+  try {
+    const prevRaw = await fs.readFile(outPath, 'utf-8');
+    prevCountries = JSON.parse(prevRaw)?.countries || {};
+  } catch {
+    // ignore if missing
+  }
+
+  // ดึงดัชนีหุ้นจริงของทั้ง 14 ประเทศ/ตลาด
   const indexResults = await Promise.all(
     COUNTRY_CONFIG.map(async (cfg) => {
       let idx = null;
@@ -322,8 +353,13 @@ async function main() {
           break;
         }
       }
-      const gdpObj = wbGdp[cfg.wbCode] || null;
-      const cpiObj = wbCpi[cfg.wbCode] || null;
+      const prevC = prevCountries[cfg.id] || {};
+      const gdpObj =
+        wbGdp[cfg.wbCode] ||
+        (prevC.gdpGrowthPct != null ? { value: prevC.gdpGrowthPct, year: prevC.gdpYear } : null);
+      const cpiObj =
+        wbCpi[cfg.wbCode] ||
+        (prevC.inflationPct != null ? { value: prevC.inflationPct, year: prevC.inflationYear } : null);
       const autoCycle = classifyEconomicCycle(
         gdpObj?.value ?? null,
         cpiObj?.value ?? null,
@@ -398,7 +434,7 @@ async function main() {
 
   const snapshot = {
     generatedAt: new Date().toISOString(),
-    macroSource: `FRED (${fredSourceMode}) + World Bank (${liveWbCount}/11) + Yahoo Indices (${liveEquityCount}/11) + SubSectors (${Object.keys(subQuoteMap).length}/${new Set(allSubSectorSymbols).size})`,
+    macroSource: `FRED (${fredSourceMode}) + World Bank (${liveWbCount}/${COUNTRY_CONFIG.length}) + Yahoo Indices (${liveEquityCount}/${COUNTRY_CONFIG.length}) + SubSectors (${Object.keys(subQuoteMap).length}/${new Set(allSubSectorSymbols).size})`,
     fredSourceMode,
     globalM2TrillionUsd,
     globalM2YoYPct,
@@ -422,12 +458,11 @@ async function main() {
   const forwardStats = await updateForwardTestLedger(snapshot, fxRates);
   snapshot.forwardTestSummary = forwardStats;
 
-  const outPath = path.resolve('public/cache/liquidity-snapshot.json');
   await fs.mkdir(path.dirname(outPath), { recursive: true });
   await fs.writeFile(outPath, JSON.stringify(snapshot, null, 2), 'utf-8');
 
   console.log(
-    `Updated liquidity cache: FRED=${fredSourceMode} (US M2=$${usM2TrillionUsd}T, ${usM2YoYPct}% YoY, Global M2=$${globalM2TrillionUsd}T, Fed=${centralBankBalanceSheetTrend}, US10Y=${us10yYield}%), WB=${liveWbCount}/11, Indices=${liveEquityCount}/11, ForwardTestCohorts=${forwardStats.totalCohortsLogged}`
+    `Updated liquidity cache: FRED=${fredSourceMode} (US M2=$${usM2TrillionUsd}T, ${usM2YoYPct}% YoY, Global M2=$${globalM2TrillionUsd}T, Fed=${centralBankBalanceSheetTrend}, US10Y=${us10yYield}%), WB=${liveWbCount}/${COUNTRY_CONFIG.length}, Indices=${liveEquityCount}/${COUNTRY_CONFIG.length}, ForwardTestCohorts=${forwardStats.totalCohortsLogged}`
   );
 }
 

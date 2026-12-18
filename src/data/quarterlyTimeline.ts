@@ -58,9 +58,15 @@ function buildQuarterNodes(def: QuarterDefinition): CountryLiquidityNode[] {
     } else if (base.id === 'jp') {
       flowDelta = aiTechBoom * 16 + riskBias * 14 - usdStrength * 10;
       cyclePhase = aiTechBoom > 0.3 ? 'recovery' : 'slowdown';
+    } else if (base.id === 'kr-tw') {
+      flowDelta = aiTechBoom * 28 + riskBias * 22 - usdStrength * 14;
+      cyclePhase = riskBias < -0.35 ? 'contraction' : aiTechBoom > 0.35 || riskBias > 0.3 ? 'expansion' : 'recovery';
     } else if (base.id === 'in') {
       flowDelta = riskBias * 24 + (chinaPropertyDrag > 0.5 ? 14 : 0) - usdStrength * 14;
       cyclePhase = riskBias < -0.5 ? 'slowdown' : 'expansion';
+    } else if (base.id === 'au-ca') {
+      flowDelta = riskBias * 18 + goldSurge * 16 - usdStrength * 12;
+      cyclePhase = riskBias < -0.4 ? 'slowdown' : riskBias > 0.25 ? 'expansion' : 'recovery';
     } else if (base.id === 'th') {
       flowDelta = riskBias * 28 - usdStrength * 22 + goldSurge * 8 - aiTechBoom * 6;
       cyclePhase = riskBias < -0.35 ? 'contraction' : riskBias > 0.45 ? 'expansion' : 'recovery';
@@ -73,6 +79,9 @@ function buildQuarterNodes(def: QuarterDefinition): CountryLiquidityNode[] {
     } else if (base.id === 'latam') {
       flowDelta = riskBias * 22 - usdStrength * 20;
       cyclePhase = riskBias < -0.2 ? 'contraction' : 'slowdown';
+    } else if (base.id === 'za') {
+      flowDelta = goldSurge * 22 + riskBias * 18 - usdStrength * 18;
+      cyclePhase = riskBias < -0.35 ? 'contraction' : goldSurge > 0.65 ? 'recovery' : 'slowdown';
     } else if (base.id === 'global-digital') {
       flowDelta = riskBias * 48 + goldSurge * 18 - usdStrength * 18;
       cyclePhase = riskBias < -0.3 ? 'contraction' : riskBias > 0.2 ? 'expansion' : 'recovery';
@@ -91,8 +100,8 @@ function buildQuarterNodes(def: QuarterDefinition): CountryLiquidityNode[] {
         shareAdj = -riskBias * 10 + usdStrength * 5 + (base.id === 'cn' ? chinaPropertyDrag * 7 : 0);
         assetFlow += -riskBias * 55 + usdStrength * 20;
       } else if (a.assetClass === 'equities') {
-        shareAdj = riskBias * 9 + (base.id === 'us' || base.id === 'jp' ? aiTechBoom * 6 : 0);
-        assetFlow += riskBias * 60 + (base.id === 'us' ? aiTechBoom * 25 : 0);
+        shareAdj = riskBias * 9 + (base.id === 'us' || base.id === 'jp' || base.id === 'kr-tw' ? aiTechBoom * 6 : 0);
+        assetFlow += riskBias * 60 + (base.id === 'us' || base.id === 'kr-tw' ? aiTechBoom * 25 : 0);
       } else if (a.assetClass === 'bonds') {
         shareAdj = -riskBias * 4;
         assetFlow += (def.compass.us10yYield > 4.0 ? 22 : 5) - riskBias * 15;
@@ -260,15 +269,31 @@ function buildQuarterCurrents(def: QuarterDefinition): OceanCurrentArc[] {
       reasonTh: 'ธนาคารกลางและนักลงทุนเอเชียเร่งสะสมทองคำสำรองต่อเนื่อง',
       dominantAsset: 'gold',
     },
-    {
-      id: `${def.id}-us-in`,
-      fromNodeId: 'us',
-      toNodeId: 'in',
-      intensity: 70,
-      reasonTh: 'กองทุนระดับโลกเพิ่มน้ำหนักตลาดหุ้นอินเดียรับการเติบโตโครงสร้างพื้นฐาน',
-      dominantAsset: 'equities',
-    },
-  ];
+      {
+        id: `${def.id}-us-in`,
+        fromNodeId: 'us',
+        toNodeId: 'in',
+        intensity: 70,
+        reasonTh: 'กองทุนระดับโลกเพิ่มน้ำหนักตลาดหุ้นอินเดียรับการเติบโตโครงสร้างพื้นฐาน',
+        dominantAsset: 'equities',
+      },
+      {
+        id: `${def.id}-us-krtw`,
+        fromNodeId: 'us',
+        toNodeId: 'kr-tw',
+        intensity: Math.round(62 + aiTechBoom * 18),
+        reasonTh: 'เม็ดเงินลงทุนเซมิคอนดักเตอร์และชิป AI ไหลเข้าไต้หวัน-เกาหลีใต้',
+        dominantAsset: 'equities',
+      },
+      {
+        id: `${def.id}-cn-auca`,
+        fromNodeId: 'cn',
+        toNodeId: 'au-ca',
+        intensity: Math.round(54 + goldSurge * 14),
+        reasonTh: 'กระแสการค้าแร่ธาตุ พลังงาน และทองคำเชื่อมเอเชียสู่ออสเตรเลีย-แคนาดา',
+        dominantAsset: 'gold',
+      },
+    ];
 }
 
 const QUARTER_DEFINITIONS: QuarterDefinition[] = [

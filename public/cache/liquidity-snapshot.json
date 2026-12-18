@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T09:14:05.818Z",
-  "macroSource": "FRED (fred-public-csv) + World Bank (11/11) + Yahoo Indices (11/11) + SubSectors (83/83)",
+  "generatedAt": "2026-12-18T14:28:56.155Z",
+  "macroSource": "FRED (fred-public-csv) + World Bank (7/14) + Yahoo Indices (14/14) + SubSectors (98/98)",
   "fredSourceMode": "fred-public-csv",
-  "globalM2TrillionUsd": 119.1,
+  "globalM2TrillionUsd": 119.2,
   "globalM2YoYPct": 5.6,
   "usM2TrillionUsd": 23.53,
   "usM2YoYPct": 5.89,
@@ -10,8 +10,8 @@
   "us10yYield": 4.9,
   "dxyBaseline": 101.68,
   "usdThbBaseline": 34.03,
-  "goldBaselineUsd": 3637,
-  "btcBaselineUsd": 44614,
+  "goldBaselineUsd": 3619,
+  "btcBaselineUsd": 44253,
   "countries": {
     "us": {
       "wbCode": "USA",
@@ -46,16 +46,16 @@
     "eu": {
       "wbCode": "EMU",
       "currencyCode": "EUR",
-      "gdpGrowthPct": 1.23,
-      "gdpYear": "2025",
-      "inflationPct": 2.47,
-      "inflationYear": "2025",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
+      "inflationPct": null,
+      "inflationYear": null,
       "indexName": "Euro Stoxx 50",
       "indexSymbol": "^STOXX50E",
-      "indexPrice": 6062.99,
-      "indexChange1dPct": 0.19,
-      "indexChange3mPct": -2.78,
-      "autoCyclePhase": "slowdown"
+      "indexPrice": 6080.3,
+      "indexChange1dPct": 0.48,
+      "indexChange3mPct": -2.5,
+      "autoCyclePhase": "recovery"
     },
     "jp": {
       "wbCode": "JPN",
@@ -74,50 +74,78 @@
     "uk": {
       "wbCode": "GBR",
       "currencyCode": "GBP",
-      "gdpGrowthPct": 1.31,
-      "gdpYear": "2025",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
       "inflationPct": 3.88,
       "inflationYear": "2025",
       "indexName": "FTSE 100",
       "indexSymbol": "^FTSE",
-      "indexPrice": 10615.96,
-      "indexChange1dPct": 0.19,
-      "indexChange3mPct": -0.4,
-      "autoCyclePhase": "slowdown"
+      "indexPrice": 10632.34,
+      "indexChange1dPct": 0.34,
+      "indexChange3mPct": -0.25,
+      "autoCyclePhase": "recovery"
+    },
+    "kr-tw": {
+      "wbCode": "KOR",
+      "currencyCode": "KRW",
+      "gdpGrowthPct": 1.14,
+      "gdpYear": "2025",
+      "inflationPct": 2.12,
+      "inflationYear": "2025",
+      "indexName": "KOSPI / TAIEX Tech",
+      "indexSymbol": "^KS11",
+      "indexPrice": 5150.48,
+      "indexChange1dPct": -0.06,
+      "indexChange3mPct": -25.29,
+      "autoCyclePhase": "contraction"
     },
     "ch": {
       "wbCode": "CHE",
       "currencyCode": "CHF",
-      "gdpGrowthPct": 1.3,
-      "gdpYear": "2025",
-      "inflationPct": 0.15,
-      "inflationYear": "2025",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
+      "inflationPct": null,
+      "inflationYear": null,
       "indexName": "SMI Swiss",
       "indexSymbol": "^SSMI",
-      "indexPrice": 14715.64,
-      "indexChange1dPct": 0.33,
-      "indexChange3mPct": 6.74,
-      "autoCyclePhase": "slowdown"
+      "indexPrice": 14760.7,
+      "indexChange1dPct": 0.63,
+      "indexChange3mPct": 7.06,
+      "autoCyclePhase": "expansion"
     },
     "in": {
       "wbCode": "IND",
       "currencyCode": "INR",
-      "gdpGrowthPct": 7.82,
+      "gdpGrowthPct": 7.57,
       "gdpYear": "2025",
       "inflationPct": 2.4,
       "inflationYear": "2025",
       "indexName": "Nifty 50",
       "indexSymbol": "^NSEI",
-      "indexPrice": 25778.8,
-      "indexChange1dPct": 0.46,
-      "indexChange3mPct": 10.42,
+      "indexPrice": 25728.55,
+      "indexChange1dPct": 0.27,
+      "indexChange3mPct": 10.2,
       "autoCyclePhase": "expansion"
+    },
+    "au-ca": {
+      "wbCode": "AUS",
+      "currencyCode": "AUD",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
+      "inflationPct": null,
+      "inflationYear": null,
+      "indexName": "ASX 200 / TSX",
+      "indexSymbol": "^AXJO",
+      "indexPrice": 8788.3,
+      "indexChange1dPct": 0.73,
+      "indexChange3mPct": 0.65,
+      "autoCyclePhase": "recovery"
     },
     "th": {
       "wbCode": "THA",
       "currencyCode": "THB",
-      "gdpGrowthPct": 2.44,
-      "gdpYear": "2025",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
       "inflationPct": -0.13,
       "inflationYear": "2025",
       "indexName": "SET / MSCI Thailand",
@@ -134,11 +162,11 @@
       "gdpYear": "2025",
       "inflationPct": 0.9,
       "inflationYear": "2025",
-      "indexName": "STI Singapore",
+      "indexName": "STI / ASEAN",
       "indexSymbol": "^STI",
-      "indexPrice": 4712.77,
-      "indexChange1dPct": 0.53,
-      "indexChange3mPct": -16.68,
+      "indexPrice": 4705.43,
+      "indexChange1dPct": 0.38,
+      "indexChange3mPct": -16.81,
       "autoCyclePhase": "recovery"
     },
     "me": {
@@ -158,16 +186,30 @@
     "latam": {
       "wbCode": "BRA",
       "currencyCode": "BRL",
-      "gdpGrowthPct": 2.29,
-      "gdpYear": "2025",
-      "inflationPct": 5.02,
-      "inflationYear": "2025",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
+      "inflationPct": null,
+      "inflationYear": null,
       "indexName": "Ibovespa Brazil",
       "indexSymbol": "^BVSP",
-      "indexPrice": 165026,
-      "indexChange1dPct": 0.87,
-      "indexChange3mPct": -11.27,
-      "autoCyclePhase": "slowdown"
+      "indexPrice": 164214.33,
+      "indexChange1dPct": -0.49,
+      "indexChange3mPct": -11.35,
+      "autoCyclePhase": "recovery"
+    },
+    "za": {
+      "wbCode": "ZAF",
+      "currencyCode": "ZAR",
+      "gdpGrowthPct": null,
+      "gdpYear": null,
+      "inflationPct": null,
+      "inflationYear": null,
+      "indexName": "MSCI South Africa",
+      "indexSymbol": "EZA",
+      "indexPrice": 59.29,
+      "indexChange1dPct": 1.51,
+      "indexChange3mPct": -13.43,
+      "autoCyclePhase": "recovery"
     }
   },
   "subSectors": {
@@ -348,10 +390,10 @@
           "id": "link",
           "nameTh": "Chainlink (Oracle & RWA Tokenization)",
           "symbol": "LINK-USD",
-          "price": 7.55,
+          "price": 7.54,
           "currency": "USD",
-          "change1mPct": -19.31,
-          "change3mPct": -38.26,
+          "change1mPct": -19.4,
+          "change3mPct": -38.33,
           "relativeVolume": 0.63,
           "flowScore": -72
         },
@@ -359,54 +401,54 @@
           "id": "eth",
           "nameTh": "Ethereum (Smart Contract & DeFi)",
           "symbol": "ETH-USD",
-          "price": 1429.48,
+          "price": 1437.84,
           "currency": "USD",
-          "change1mPct": -13.94,
-          "change3mPct": -45.26,
-          "relativeVolume": 0.88,
-          "flowScore": -79
+          "change1mPct": -13.44,
+          "change3mPct": -44.94,
+          "relativeVolume": 0.86,
+          "flowScore": -77
         },
         {
           "id": "xrp",
           "nameTh": "XRP (เครือข่ายโอนเงินข้ามพรมแดน)",
           "symbol": "XRP-USD",
-          "price": 0.76,
+          "price": 0.75,
           "currency": "USD",
-          "change1mPct": -20.26,
-          "change3mPct": -45.86,
+          "change1mPct": -20.64,
+          "change3mPct": -46.12,
           "relativeVolume": 0.6,
-          "flowScore": -79
+          "flowScore": -80
         },
         {
           "id": "bnb",
           "nameTh": "BNB Chain Ecosystem",
           "symbol": "BNB-USD",
-          "price": 432.15,
+          "price": 431.45,
           "currency": "USD",
-          "change1mPct": -22.02,
-          "change3mPct": -43.21,
-          "relativeVolume": 0.62,
+          "change1mPct": -22.15,
+          "change3mPct": -43.31,
+          "relativeVolume": 0.61,
           "flowScore": -81
         },
         {
           "id": "btc",
           "nameTh": "Bitcoin (ทองคำดิจิทัล & Spot ETF)",
           "symbol": "BTC-USD",
-          "price": 44575.06,
+          "price": 44194.75,
           "currency": "USD",
-          "change1mPct": -25.54,
-          "change3mPct": -44.9,
-          "relativeVolume": 0.9,
+          "change1mPct": -26.18,
+          "change3mPct": -45.37,
+          "relativeVolume": 0.89,
           "flowScore": -95
         },
         {
           "id": "sol",
           "nameTh": "Solana (High-Speed Layer 1)",
           "symbol": "SOL-USD",
-          "price": 55.26,
+          "price": 55.08,
           "currency": "USD",
-          "change1mPct": -22.8,
-          "change3mPct": -50.92,
+          "change1mPct": -23.05,
+          "change3mPct": -51.08,
           "relativeVolume": 0.75,
           "flowScore": -95
         }
@@ -417,23 +459,34 @@
         "id": "th-prop-dev",
         "nameTh": "กลุ่มพัฒนาอสังหาฯ ที่อยู่อาศัยไทย (AP/LH)",
         "symbol": "AP.BK",
-        "price": 8.32,
+        "price": 8.44,
         "currency": "THB",
-        "change1mPct": 2.97,
-        "change3mPct": 4,
-        "relativeVolume": 0.61,
-        "flowScore": 9
+        "change1mPct": 4.46,
+        "change3mPct": 5.5,
+        "relativeVolume": 0.67,
+        "flowScore": 14
       },
       {
         "id": "th-retail-reit",
         "nameTh": "กองทรัสต์ศูนย์การค้าไทย (CPNREIT)",
         "symbol": "CPNREIT.BK",
-        "price": 13.15,
+        "price": 13.05,
         "currency": "THB",
-        "change1mPct": -0.38,
-        "change3mPct": -0.38,
-        "relativeVolume": 0.96,
-        "flowScore": -1
+        "change1mPct": -1.14,
+        "change3mPct": -1.14,
+        "relativeVolume": 1.1,
+        "flowScore": -4
+      },
+      {
+        "id": "th-ind-reit",
+        "nameTh": "กองทรัสต์คลังสินค้า & โรงงานไทย (WHART)",
+        "symbol": "WHART.BK",
+        "price": 10.6,
+        "currency": "THB",
+        "change1mPct": -2.3,
+        "change3mPct": -5.36,
+        "relativeVolume": 1.13,
+        "flowScore": -12
       },
       {
         "id": "datacenter-reit",
@@ -447,26 +500,15 @@
         "flowScore": -12
       },
       {
-        "id": "th-ind-reit",
-        "nameTh": "กองทรัสต์คลังสินค้า & โรงงานไทย (WHART)",
-        "symbol": "WHART.BK",
-        "price": 10.55,
-        "currency": "THB",
-        "change1mPct": -2.76,
-        "change3mPct": -5.8,
-        "relativeVolume": 0.97,
-        "flowScore": -13
-      },
-      {
         "id": "th-ind-estate",
         "nameTh": "กลุ่มนิคมอุตสาหกรรมรับย้ายฐาน (WHA)",
         "symbol": "WHA.BK",
-        "price": 4.36,
+        "price": 4.38,
         "currency": "THB",
-        "change1mPct": -12.1,
-        "change3mPct": -8.4,
+        "change1mPct": -11.69,
+        "change3mPct": -7.98,
         "relativeVolume": 0.5,
-        "flowScore": -27
+        "flowScore": -26
       }
     ],
     "countryEquities": {
@@ -475,78 +517,78 @@
           "id": "th-comm",
           "nameTh": "ค้าปลีก & บริโภคในประเทศ (Commerce)",
           "symbol": "CPALL.BK",
-          "price": 51,
+          "price": 50.5,
           "currency": "THB",
-          "change1mPct": 2.41,
-          "change3mPct": 13.33,
+          "change1mPct": 1.41,
+          "change3mPct": 12.22,
           "relativeVolume": 0.5,
-          "flowScore": 15
+          "flowScore": 13
         },
         {
           "id": "th-health",
           "nameTh": "การแพทย์ & โรงพยาบาล (Healthcare)",
           "symbol": "BDMS.BK",
-          "price": 20.4,
+          "price": 20.55,
           "currency": "THB",
-          "change1mPct": -0.24,
-          "change3mPct": 2.51,
-          "relativeVolume": 0.88,
-          "flowScore": 2
+          "change1mPct": 0.49,
+          "change3mPct": 3.27,
+          "relativeVolume": 0.95,
+          "flowScore": 5
         },
         {
           "id": "th-power",
           "nameTh": "โรงไฟฟ้า & โครงสร้างพื้นฐานดิจิทัล",
           "symbol": "GULF.BK",
-          "price": 59.25,
+          "price": 59.5,
           "currency": "THB",
-          "change1mPct": -5.2,
-          "change3mPct": -3.27,
-          "relativeVolume": 0.51,
-          "flowScore": -12
-        },
-        {
-          "id": "th-bank",
-          "nameTh": "ธนาคารพาณิชย์ปันผลสูง (Banking)",
-          "symbol": "KBANK.BK",
-          "price": 244,
-          "currency": "THB",
-          "change1mPct": -5.06,
-          "change3mPct": -3.56,
-          "relativeVolume": 0.65,
-          "flowScore": -13
-        },
-        {
-          "id": "th-energy",
-          "nameTh": "พลังงานต้นน้ำ & ปิโตรเลียม (Energy)",
-          "symbol": "PTTEP.BK",
-          "price": 139.5,
-          "currency": "THB",
-          "change1mPct": -3.79,
-          "change3mPct": -7,
-          "relativeVolume": 0.58,
-          "flowScore": -13
+          "change1mPct": -4.8,
+          "change3mPct": -2.86,
+          "relativeVolume": 0.57,
+          "flowScore": -11
         },
         {
           "id": "th-ict",
           "nameTh": "สื่อสาร & โครงข่าย Data Center (ICT)",
           "symbol": "ADVANC.BK",
-          "price": 329,
+          "price": 330,
           "currency": "THB",
-          "change1mPct": -4.64,
-          "change3mPct": -4.36,
-          "relativeVolume": 0.8,
+          "change1mPct": -4.35,
+          "change3mPct": -4.07,
+          "relativeVolume": 0.86,
           "flowScore": -14
+        },
+        {
+          "id": "th-bank",
+          "nameTh": "ธนาคารพาณิชย์ปันผลสูง (Banking)",
+          "symbol": "KBANK.BK",
+          "price": 243,
+          "currency": "THB",
+          "change1mPct": -5.45,
+          "change3mPct": -3.95,
+          "relativeVolume": 0.69,
+          "flowScore": -14
+        },
+        {
+          "id": "th-energy",
+          "nameTh": "พลังงานต้นน้ำ & ปิโตรเลียม (Energy)",
+          "symbol": "PTTEP.BK",
+          "price": 139,
+          "currency": "THB",
+          "change1mPct": -4.14,
+          "change3mPct": -7.33,
+          "relativeVolume": 0.65,
+          "flowScore": -15
         },
         {
           "id": "th-elec",
           "nameTh": "ชิ้นส่วนอิเล็กทรอนิกส์ส่งออก (Electronics)",
           "symbol": "DELTA.BK",
-          "price": 174,
+          "price": 173.5,
           "currency": "THB",
-          "change1mPct": -6.2,
-          "change3mPct": -27.8,
-          "relativeVolume": 0.81,
-          "flowScore": -42
+          "change1mPct": -6.47,
+          "change3mPct": -28.01,
+          "relativeVolume": 0.85,
+          "flowScore": -44
         },
         {
           "id": "th-tour",
@@ -556,8 +598,8 @@
           "currency": "THB",
           "change1mPct": -13.31,
           "change3mPct": -12.24,
-          "relativeVolume": 0.99,
-          "flowScore": -44
+          "relativeVolume": 1.03,
+          "flowScore": -45
         }
       ],
       "us": [
@@ -927,12 +969,12 @@
           "id": "sg-bank",
           "nameTh": "กลุ่มธนาคาร & บริหารความมั่งคั่งสิงคโปร์ (DBS)",
           "symbol": "D05.SI",
-          "price": 59.64,
+          "price": 59.3,
           "currency": "SGD",
-          "change1mPct": -11.43,
-          "change3mPct": -22.4,
-          "relativeVolume": 1.18,
-          "flowScore": -56
+          "change1mPct": -11.94,
+          "change3mPct": -22.85,
+          "relativeVolume": 1.34,
+          "flowScore": -61
         }
       ],
       "uk": [
@@ -1161,6 +1203,177 @@
           "change3mPct": -31.74,
           "relativeVolume": 1.13,
           "flowScore": -55
+        }
+      ],
+      "kr-tw": [
+        {
+          "id": "global-semi",
+          "nameTh": "ห่วงโซ่เซมิคอนดักเตอร์โลกเชื่อมเอเชีย",
+          "symbol": "SOXX",
+          "price": 148.78,
+          "currency": "USD",
+          "change1mPct": 5.17,
+          "change3mPct": -16.27,
+          "relativeVolume": 1.14,
+          "flowScore": -7
+        },
+        {
+          "id": "tw-tsmc",
+          "nameTh": "ผลิตชิป AI & Foundry อันดับ 1 โลก (TSMC)",
+          "symbol": "TSM",
+          "price": 357.07,
+          "currency": "USD",
+          "change1mPct": -0.73,
+          "change3mPct": -17.85,
+          "relativeVolume": 0.91,
+          "flowScore": -21
+        },
+        {
+          "id": "kr-semi",
+          "nameTh": "หน่วยความจำ HBM & อิเล็กทรอนิกส์เกาหลี (MSCI Korea)",
+          "symbol": "EWY",
+          "price": 128.78,
+          "currency": "USD",
+          "change1mPct": -4.83,
+          "change3mPct": -28.97,
+          "relativeVolume": 1.11,
+          "flowScore": -47
+        },
+        {
+          "id": "kr-bank",
+          "nameTh": "สถาบันการเงินเกาหลีใต้ Value-Up (KB Financial)",
+          "symbol": "KB",
+          "price": 104.32,
+          "currency": "USD",
+          "change1mPct": -9.9,
+          "change3mPct": -17.81,
+          "relativeVolume": 1.34,
+          "flowScore": -49
+        },
+        {
+          "id": "tw-tech",
+          "nameTh": "ฮาร์ดแวร์เซิร์ฟเวอร์ AI & ซัพพลายเชนไต้หวัน (MSCI Taiwan)",
+          "symbol": "EWT",
+          "price": 80.3,
+          "currency": "USD",
+          "change1mPct": -9.46,
+          "change3mPct": -28.07,
+          "relativeVolume": 1.21,
+          "flowScore": -59
+        }
+      ],
+      "au-ca": [
+        {
+          "id": "au-mining",
+          "nameTh": "เหมืองแร่เหล็ก & ทองแดงอันดับ 1 โลก (BHP)",
+          "symbol": "BHP",
+          "price": 73.66,
+          "currency": "USD",
+          "change1mPct": -0.32,
+          "change3mPct": -14.62,
+          "relativeVolume": 0.93,
+          "flowScore": -17
+        },
+        {
+          "id": "ca-broad",
+          "nameTh": "หุ้นพลังงาน การเงิน & เหมืองแร่แคนาดา (MSCI Canada)",
+          "symbol": "EWC",
+          "price": 56.06,
+          "currency": "USD",
+          "change1mPct": -4.48,
+          "change3mPct": -6.91,
+          "relativeVolume": 1.09,
+          "flowScore": -19
+        },
+        {
+          "id": "au-broad",
+          "nameTh": "หุ้นปันผลและทรัพยากรออสเตรเลีย (MSCI Australia)",
+          "symbol": "EWA",
+          "price": 26.03,
+          "currency": "USD",
+          "change1mPct": -7.56,
+          "change3mPct": -9.46,
+          "relativeVolume": 1.26,
+          "flowScore": -31
+        },
+        {
+          "id": "ca-bank",
+          "nameTh": "ธนาคารพาณิชย์ใหญ่สุดแคนาดา (Royal Bank)",
+          "symbol": "RY",
+          "price": 178.67,
+          "currency": "USD",
+          "change1mPct": -9.07,
+          "change3mPct": -12.12,
+          "relativeVolume": 0.91,
+          "flowScore": -33
+        },
+        {
+          "id": "ca-energy",
+          "nameTh": "พลังงานน้ำมัน & ก๊าซธรรมชาติแคนาดา (CNQ)",
+          "symbol": "CNQ",
+          "price": 43.46,
+          "currency": "USD",
+          "change1mPct": -8.97,
+          "change3mPct": -12.45,
+          "relativeVolume": 1.63,
+          "flowScore": -44
+        }
+      ],
+      "za": [
+        {
+          "id": "za-gold",
+          "nameTh": "เหมืองทองคำแอฟริกาใต้ (Gold Fields)",
+          "symbol": "GFI",
+          "price": 36.49,
+          "currency": "USD",
+          "change1mPct": 1.67,
+          "change3mPct": -14.16,
+          "relativeVolume": 0.98,
+          "flowScore": -12
+        },
+        {
+          "id": "za-broad",
+          "nameTh": "ธนาคาร ค้าปลีก & สื่อสารแอฟริกาใต้ (MSCI SA)",
+          "symbol": "EZA",
+          "price": 59.29,
+          "currency": "USD",
+          "change1mPct": -5.89,
+          "change3mPct": -13.43,
+          "relativeVolume": 0.79,
+          "flowScore": -26
+        },
+        {
+          "id": "af-pan",
+          "nameTh": "ดัชนีตลาดหุ้นรวมทวีปแอฟริกา (Pan-Africa)",
+          "symbol": "AFK",
+          "price": 23.78,
+          "currency": "USD",
+          "change1mPct": -6.16,
+          "change3mPct": -17.94,
+          "relativeVolume": 0.54,
+          "flowScore": -26
+        },
+        {
+          "id": "za-metals",
+          "nameTh": "กลุ่มเหมืองแร่อุตสาหกรรมและทรัพยากรโลก",
+          "symbol": "PICK",
+          "price": 48.47,
+          "currency": "USD",
+          "change1mPct": -5.37,
+          "change3mPct": -21.57,
+          "relativeVolume": 1.46,
+          "flowScore": -44
+        },
+        {
+          "id": "za-pgm",
+          "nameTh": "เหมืองแพลทินัม & โลหะแบตเตอรี่ (Sibanye)",
+          "symbol": "SBSW",
+          "price": 7.84,
+          "currency": "USD",
+          "change1mPct": -7.22,
+          "change3mPct": -32.76,
+          "relativeVolume": 1.26,
+          "flowScore": -60
         }
       ]
     }

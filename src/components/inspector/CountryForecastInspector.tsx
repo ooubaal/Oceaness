@@ -120,7 +120,7 @@ export const CountryForecastInspector: React.FC<CountryForecastInspectorProps> =
 
       {panelTab === 'single' ? (
         <div className="flex flex-1 min-h-0 flex-col overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900/85 p-3 shadow-xl">
-          {/* ปุ่มธงชาติเลือกประเทศทั้ง 12 แห่งแบบกระชับ 2 แถว */}
+          {/* ปุ่มธงชาติเลือกประเทศทั้ง 15 แห่งแบบกระชับ 3 แถว */}
           <div className="flex flex-wrap gap-1">
             {orderedPickerNodes.map((n) => {
               const active = n.id === node.id;
@@ -129,8 +129,9 @@ export const CountryForecastInspector: React.FC<CountryForecastInspectorProps> =
                 <button
                   key={n.id}
                   type="button"
+                  title={`${n.nameTh} (M2 ${n.globalM2SharePct}%)`}
                   onClick={() => onSelectNode(n.id)}
-                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-semibold transition ${
+                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition ${
                     active
                       ? 'border-cyan-400 bg-cyan-500/25 text-white'
                       : 'border-slate-800 bg-slate-950/75 text-slate-300 hover:border-slate-600 hover:text-white'
