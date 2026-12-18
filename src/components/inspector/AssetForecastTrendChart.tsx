@@ -32,7 +32,7 @@ export function resolveNonOverlappingY(
   rawYs: Array<{ id: AssetClassId; y: number }>,
   minY: number,
   maxY: number,
-  minGap = 15
+  minGap = 14
 ): Record<AssetClassId, number> {
   const sorted = [...rawYs].sort((a, b) => a.y - b.y);
   for (let i = 1; i < sorted.length; i++) {
@@ -87,7 +87,6 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
   const [showAllSubSectors, setShowAllSubSectors] = useState(false);
   const [hoveredHorizon, setHoveredHorizon] = useState<ForecastHorizon | null>(null);
 
-  // รีเซ็ตการกางดูครบทุกกลุ่มย่อยเมื่อเปลี่ยนหมวดสินทรัพย์หรือเปลี่ยนประเทศ
   useEffect(() => {
     setShowAllSubSectors(false);
   }, [focusedAsset, node.id]);
@@ -128,12 +127,17 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
     [trajectoryByHorizon]
   );
 
+  const focusedSeries = focusedAsset
+    ? seriesList.find((s) => s.assetClass === focusedAsset) ?? null
+    : null;
+
+  // ขนาด SVG กะทัดรัดเพื่อให้พอดี 1 หน้าจอ
   const width = 390;
-  const height = 215;
-  const padLeft = 32;
-  const padRight = 64;
-  const padTop = 18;
-  const padBottom = 28;
+  const height = 162;
+  const padLeft = 30;
+  const padRight = 62;
+  const padTop = 12;
+  const padBottom = 22;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -147,7 +151,7 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
     padTop + plotH - (Math.min(yMax, Math.max(0, pct)) / yMax) * plotH;
 
   const yTicks = useMemo(() => {
-    const step = yMax <= 40 ? 10 : yMax <= 60 ? 15 : 20;
+    const step = yMax <= 40 ? 10 : yMax <= 60 ? 20 : 25;
     const ticks: number[] = [];
     for (let v = 0; v <= yMax; v += step) ticks.push(v);
     return ticks;
@@ -160,91 +164,77 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
           id: s.assetClass,
           y: getY(s.points[s.points.length - 1]),
         })),
-        padTop + 6,
+        padTop + 5,
         padTop + plotH - 2,
-        14
+        13
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [seriesList, yMax]
   );
 
   return (
-    <div className="mt-3.5">
-      {/* แถบแนวโน้มโอกาสเงินไหลเข้าประเทศรวม (ตอนนี้ -> 12M) */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="font-semibold text-slate-400">
-            แนวโน้มโอกาสเงินไหลเข้า{node.nameTh} (ตอนนี้ → 12M):
-          </span>
-          <span
-            className={`font-bold ${
-              countryInflowPoints[4] - countryInflowPoints[0] >= 3
-                ? 'text-emerald-400'
-                : countryInflowPoints[4] - countryInflowPoints[0] <= -3
-                ? 'text-rose-400'
-                : 'text-cyan-300'
-            }`}
-          >
-            {countryInflowPoints[0]}% → {countryInflowPoints[4]}%
-          </span>
-        </div>
-        <div className="mt-1.5 grid grid-cols-5 gap-1">
-          {ORDERED_HORIZONS.map((h, i) => {
-            const val = countryInflowPoints[i];
-            const isCurr = h === inspectHorizon;
-            return (
-              <button
-                key={h}
-                type="button"
-                onClick={() => onSelectHorizon(h)}
-                onMouseEnter={() => setHoveredHorizon(h)}
-                onMouseLeave={() => setHoveredHorizon(null)}
-                className={`flex flex-col items-center rounded-lg border py-1 transition ${
-                  isCurr
-                    ? 'border-cyan-400/80 bg-cyan-500/20 text-white'
-                    : 'border-slate-800/80 bg-slate-900/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+    <div className="mt-2 flex flex-col gap-2">
+      {/* แถบแนวโน้มโอกาสเงินไหลเข้าประเทศรวม 5 ช่วงเวลา */}
+      <div className="grid grid-cols-5 gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-1">
+        {ORDERED_HORIZONS.map((h, i) => {
+          const val = countryInflowPoints[i];
+          const isCurr = h === inspectHorizon;
+          return (
+            <button
+              key={h}
+              type="button"
+              onClick={() => onSelectHorizon(h)}
+              onMouseEnter={() => setHoveredHorizon(h)}
+              onMouseLeave={() => setHoveredHorizon(null)}
+              className={`flex flex-col items-center rounded-lg border py-0.5 transition ${
+                isCurr
+                  ? 'border-cyan-400/80 bg-cyan-500/20 text-white'
+                  : 'border-transparent bg-slate-900/50 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span className="text-[9px] font-semibold">
+                {h === 'NOW' ? 'ตอนนี้' : h}
+              </span>
+              <span
+                className={`text-[11px] font-extrabold ${
+                  val >= 56
+                    ? 'text-emerald-400'
+                    : val >= 46
+                    ? 'text-cyan-300'
+                    : 'text-rose-400'
                 }`}
               >
-                <span className="text-[9.5px] font-semibold">
-                  {h === 'NOW' ? 'ตอนนี้' : h}
-                </span>
-                <span
-                  className={`text-xs font-extrabold ${
-                    val >= 56
-                      ? 'text-emerald-400'
-                      : val >= 46
-                      ? 'text-cyan-300'
-                      : 'text-rose-400'
-                  }`}
-                >
-                  {val}%
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                {val}%
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* กราฟเส้นแนวโน้มแยกตามสินทรัพย์ (NOW -> 1M -> 3M -> 6M -> 12M) */}
-      <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-950/85 p-3">
-        <div className="mb-1 flex items-center justify-between">
-          <span className="text-xs font-bold text-white">
-            กราฟแนวโน้มสัดส่วนแต่ละสินทรัพย์ (ตอนนี้ → 12 เดือน)
+      {/* กราฟเส้นแนวโน้มแยกตามสินทรัพย์ (NOW -> 12M) */}
+      <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
+        <div className="mb-1 flex items-center justify-between text-[11px]">
+          <span className="font-bold text-white">
+            กราฟแนวโน้มสินทรัพย์ (ตอนนี้ → 12M)
           </span>
-          {focusedAsset && (
+          {focusedAsset ? (
             <button
               type="button"
               onClick={() => setFocusedAsset(null)}
-              className="text-[10.5px] font-semibold text-cyan-400 hover:underline"
+              className="text-[10px] font-semibold text-cyan-400 hover:underline"
             >
               แสดงทุกเส้น
             </button>
+          ) : (
+            <span className="text-[10px] text-slate-400">
+              ณ {HORIZON_SHORT_LABELS[inspectHorizon]} • คลิกสินทรัพย์เพื่อเจาะลึก
+            </span>
           )}
         </div>
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="h-[205px] w-full select-none overflow-visible"
+          className="h-[154px] w-full select-none overflow-visible"
         >
           {yTicks.map((tick) => {
             const y = getY(tick);
@@ -260,11 +250,11 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
                   strokeWidth={1}
                 />
                 <text
-                  x={padLeft - 6}
-                  y={y + 3.5}
+                  x={padLeft - 5}
+                  y={y + 3}
                   textAnchor="end"
                   fill="#64748b"
-                  fontSize={9.5}
+                  fontSize={9}
                   fontWeight={600}
                 >
                   {tick}%
@@ -275,11 +265,11 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
 
           <line
             x1={getX(inspectIdx)}
-            y1={padTop - 4}
+            y1={padTop - 3}
             x2={getX(inspectIdx)}
             y2={padTop + plotH}
             stroke="#22d3ee"
-            strokeWidth={1.4}
+            strokeWidth={1.3}
             strokeDasharray="4 3"
             opacity={0.75}
           />
@@ -299,15 +289,15 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
                   x={x - 22}
                   y={padTop}
                   width={44}
-                  height={plotH + 24}
+                  height={plotH + 20}
                   fill="transparent"
                 />
                 <text
                   x={x}
-                  y={height - 6}
+                  y={height - 4}
                   textAnchor="middle"
                   fill={isAct ? '#22d3ee' : '#94a3b8'}
-                  fontSize={isAct ? 10.5 : 9.5}
+                  fontSize={isAct ? 10 : 9}
                   fontWeight={isAct ? 800 : 600}
                 >
                   {h === 'NOW' ? 'ตอนนี้' : h}
@@ -344,7 +334,7 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
                   d={pathD}
                   fill="none"
                   stroke={meta.accentColor}
-                  strokeWidth={isHighlighted ? 3.2 : 2.2}
+                  strokeWidth={isHighlighted ? 3 : 2}
                   strokeLinecap="round"
                 />
                 {coords.map((pt, idx) => {
@@ -354,18 +344,18 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
                       key={idx}
                       cx={pt.x}
                       cy={pt.y}
-                      r={isCurrentCol ? 4.2 : 2.6}
+                      r={isCurrentCol ? 3.8 : 2.3}
                       fill={isCurrentCol ? '#0f172a' : meta.accentColor}
                       stroke={meta.accentColor}
-                      strokeWidth={isCurrentCol ? 2.2 : 1}
+                      strokeWidth={isCurrentCol ? 2 : 1}
                     />
                   );
                 })}
                 <text
-                  x={padLeft + plotW + 7}
-                  y={labelY + 3.5}
+                  x={padLeft + plotW + 6}
+                  y={labelY + 3}
                   fill={meta.accentColor}
-                  fontSize={10}
+                  fontSize={9.5}
                   fontWeight={700}
                 >
                   {meta.emoji} {endPct}%
@@ -375,215 +365,170 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
           })}
         </svg>
 
-        {/* รายการสินทรัพย์ + ระบบคลิกเจาะลึกกลุ่มย่อย (Top 3 เด่นสุด + ปุ่มดูครบ 5-8 กลุ่ม) */}
-        <div className="mt-2 space-y-1.5 border-t border-slate-800/80 pt-2.5">
-          <div className="flex items-center justify-between text-[10.5px] text-slate-400">
-            <span>
-              คลิกหมวดสินทรัพย์เพื่อเจาะลึก <strong className="text-cyan-300">Top 3 กลุ่มย่อย</strong> • ณ{' '}
-              {HORIZON_SHORT_LABELS[inspectHorizon]}
-            </span>
-            <span>ตอนนี้ → 12M</span>
-          </div>
-
+        {/* กริดปุ่มสินทรัพย์ 2 คอลัมน์ (ประหยัดความสูง 60% เห็นครบทั้ง 6 ตัวในหน้าเดียว) */}
+        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-800/80 pt-2">
           {seriesList.map((series) => {
             const meta = ASSET_META[series.assetClass];
             const valAtInspect = series.points[inspectIdx];
-            const valNow = series.points[0];
             const val12M = series.points[series.points.length - 1];
             const statusBadge = getFlowStatusBadge(series.flowAtActiveHorizon);
             const isFocused = focusedAsset === series.assetClass;
             const isDimmed = focusedAsset !== null && !isFocused;
-            const hasSubSectors = !isHistoricalMode && series.subSectors.length > 0;
-            const displayedSubs = showAllSubSectors
-              ? series.subSectors
-              : series.subSectors.slice(0, 3);
 
             return (
-              <div key={series.assetClass} className="space-y-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFocusedAsset((prev) =>
-                      prev === series.assetClass ? null : series.assetClass
-                    )
-                  }
-                  className={`flex w-full items-center justify-between rounded-xl border px-2.5 py-1.5 text-left transition ${
-                    isFocused
-                      ? 'border-cyan-400 bg-slate-800/95 shadow'
-                      : isDimmed
-                      ? 'border-slate-800/50 bg-slate-950/30 opacity-50 hover:opacity-85'
-                      : 'border-slate-800/80 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-800/70'
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
+              <button
+                key={series.assetClass}
+                type="button"
+                onClick={() =>
+                  setFocusedAsset((prev) =>
+                    prev === series.assetClass ? null : series.assetClass
+                  )
+                }
+                className={`flex items-center justify-between rounded-lg border px-2 py-1.5 text-left transition ${
+                  isFocused
+                    ? 'border-cyan-400 bg-slate-800/95 shadow'
+                    : isDimmed
+                    ? 'border-slate-800/50 bg-slate-950/30 opacity-50 hover:opacity-85'
+                    : 'border-slate-800/80 bg-slate-900/65 hover:border-slate-600'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-white truncate">
                     <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: meta.accentColor }}
                     />
-                    <span className="truncate text-xs font-bold text-white">
+                    <span className="truncate">
                       {meta.emoji} {meta.shortTh}
                     </span>
-                    <span
-                      className={`rounded border px-1.5 py-0.2 text-[9.5px] font-semibold ${statusBadge.bgClass} ${statusBadge.colorClass}`}
-                    >
-                      {statusBadge.labelTh}
-                    </span>
                   </div>
+                  <div className="mt-0.5 flex items-center gap-1 text-[9.5px]">
+                    <span className={statusBadge.colorClass}>{statusBadge.labelTh}</span>
+                  </div>
+                </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5 text-xs">
-                    <span className="font-extrabold text-white">{valAtInspect}%</span>
-                    <span className="min-w-[64px] text-right text-[10.5px] text-slate-400">
-                      ({valNow}→{val12M}%{' '}
-                      {series.delta12MPct !== 0 && (
-                        <strong
-                          className={
-                            series.delta12MPct > 0 ? 'text-emerald-400' : 'text-rose-400'
-                          }
-                        >
-                          {series.delta12MPct > 0
-                            ? `+${series.delta12MPct}`
-                            : series.delta12MPct}
-                        </strong>
-                      )}
-                      )
-                    </span>
-                    {hasSubSectors && (
-                      <span className="text-slate-400">
-                        {isFocused ? (
-                          <ChevronUp className="h-3.5 w-3.5 text-cyan-400" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5" />
-                        )}
-                      </span>
+                <div className="shrink-0 text-right">
+                  <div className="text-xs font-extrabold text-white">{valAtInspect}%</div>
+                  <div className="text-[9.5px] text-slate-400">
+                    12M:{val12M}%
+                    {series.delta12MPct !== 0 && (
+                      <strong
+                        className={`ml-0.5 ${
+                          series.delta12MPct > 0 ? 'text-emerald-400' : 'text-rose-400'
+                        }`}
+                      >
+                        {series.delta12MPct > 0
+                          ? `+${series.delta12MPct}`
+                          : series.delta12MPct}
+                      </strong>
                     )}
                   </div>
-                </button>
-
-                {/* กล่องกางดูกลุ่มย่อย (Top 3 เด่นสุด + ปุ่มกางดูครบทุกกลุ่ม 5-8 กลุ่ม) */}
-                {isFocused && (
-                  <div className="rounded-xl border border-cyan-500/30 bg-slate-900/90 p-2.5 shadow-inner">
-                    {isHistoricalMode ? (
-                      <div className="text-[11px] text-amber-200/90">
-                        ข้อมูลกลุ่มย่อยอ้างอิงราคาและ Volume ตลาดจริง ณ ปัจจุบัน (กดปุ่ม &ldquo;ปัจจุบัน (สด)&rdquo; ด้านล่างเพื่อดูอันดับกลุ่มย่อยล่าสุด)
-                      </div>
-                    ) : series.subSectors.length === 0 ? (
-                      <div className="text-[11px] text-slate-400">
-                        กำลังโหลดข้อมูลกลุ่มย่อยของหมวดนี้...
-                      </div>
-                    ) : (
-                      <>
-                        <div className="mb-2 flex items-center justify-between text-[11px]">
-                          <span className="font-bold text-cyan-300">
-                            {showAllSubSectors
-                              ? `ครบทุกกลุ่มย่อยในหมวด${meta.shortTh} (${series.subSectors.length} กลุ่ม)`
-                              : `Top ${Math.min(3, series.subSectors.length)} กลุ่มย่อยที่กระแสเงินเด่นสุด`}
-                          </span>
-                          <span className="text-[10px] text-slate-400">
-                            วัดจาก Momentum × Volume จริง
-                          </span>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          {displayedSubs.map((sub, sIdx) => {
-                            const subBadge = getFlowStatusBadge(sub.flowScore);
-                            return (
-                              <div
-                                key={sub.id}
-                                className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-[11px]"
-                              >
-                                <div className="flex min-w-0 items-center gap-2">
-                                  <span
-                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
-                                      sub.flowScore >= 10
-                                        ? 'bg-emerald-500/20 text-emerald-300'
-                                        : sub.flowScore <= -10
-                                        ? 'bg-rose-500/20 text-rose-300'
-                                        : 'bg-slate-800 text-slate-300'
-                                    }`}
-                                  >
-                                    {sIdx + 1}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <div className="truncate font-semibold text-slate-100">
-                                      {sub.nameTh}
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
-                                      <span className="rounded bg-slate-800 px-1 py-0.2 font-mono text-slate-300">
-                                        {sub.symbol}
-                                      </span>
-                                      <span>
-                                        1M{' '}
-                                        <strong
-                                          className={
-                                            sub.change1mPct >= 0
-                                              ? 'text-emerald-400'
-                                              : 'text-rose-400'
-                                          }
-                                        >
-                                          {sub.change1mPct >= 0
-                                            ? `+${sub.change1mPct}%`
-                                            : `${sub.change1mPct}%`}
-                                        </strong>
-                                      </span>
-                                      <span>
-                                        3M{' '}
-                                        <strong
-                                          className={
-                                            sub.change3mPct >= 0
-                                              ? 'text-emerald-400'
-                                              : 'text-rose-400'
-                                          }
-                                        >
-                                          {sub.change3mPct >= 0
-                                            ? `+${sub.change3mPct}%`
-                                            : `${sub.change3mPct}%`}
-                                        </strong>
-                                      </span>
-                                      {sub.relativeVolume >= 1.1 && (
-                                        <span className="text-amber-300">
-                                          Vol {sub.relativeVolume}x
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <span
-                                  className={`shrink-0 rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${subBadge.bgClass} ${subBadge.colorClass}`}
-                                >
-                                  {subBadge.labelTh}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {series.subSectors.length > 3 && (
-                          <button
-                            type="button"
-                            onClick={() => setShowAllSubSectors((v) => !v)}
-                            className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-slate-700/80 bg-slate-950 py-1 text-[11px] font-semibold text-cyan-300 transition hover:border-cyan-500/50 hover:text-white"
-                          >
-                            <span>
-                              {showAllSubSectors
-                                ? 'ย่อเหลือเฉพาะ Top 3 กลุ่มเด่น'
-                                : `ดูครบทุกกลุ่มย่อย (${series.subSectors.length} กลุ่ม) — เช็กกลุ่มเงินไหลออก`}
-                            </span>
-                            {showAllSubSectors ? (
-                              <ChevronUp className="h-3.5 w-3.5" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
+                </div>
+              </button>
             );
           })}
         </div>
+
+        {/* กล่องกางดู Top 3 กลุ่มย่อย + ปุ่มดูครบทุกกลุ่ม (แสดงเมื่อคลิกที่หมวดสินทรัพย์) */}
+        {focusedSeries && (
+          <div className="mt-2 rounded-xl border border-cyan-500/35 bg-slate-900/95 p-2 shadow-inner">
+            {isHistoricalMode ? (
+              <div className="text-[10.5px] text-amber-200/90">
+                ข้อมูลกลุ่มย่อยอ้างอิงราคาตลาดปัจจุบัน (กดปุ่ม &ldquo;🟢 สด&rdquo; เพื่อดูอันดับล่าสุด)
+              </div>
+            ) : focusedSeries.subSectors.length === 0 ? (
+              <div className="text-[10.5px] text-slate-400">
+                กำลังโหลดข้อมูลกลุ่มย่อย...
+              </div>
+            ) : (
+              <>
+                <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
+                  <span className="font-bold text-cyan-300">
+                    {showAllSubSectors
+                      ? `ทุกกลุ่มย่อยใน${ASSET_META[focusedSeries.assetClass].shortTh} (${focusedSeries.subSectors.length})`
+                      : `Top ${Math.min(3, focusedSeries.subSectors.length)} กลุ่มย่อยเด่นสุด (${ASSET_META[focusedSeries.assetClass].shortTh})`}
+                  </span>
+                  {focusedSeries.subSectors.length > 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllSubSectors((v) => !v)}
+                      className="inline-flex items-center gap-0.5 font-semibold text-cyan-400 hover:text-white"
+                    >
+                      <span>{showAllSubSectors ? 'ย่อ Top 3' : `ดูครบ ${focusedSeries.subSectors.length} กลุ่ม`}</span>
+                      {showAllSubSectors ? (
+                        <ChevronUp className="h-3 w-3" />
+                      ) : (
+                        <ChevronDown className="h-3 w-3" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-[155px] space-y-1 overflow-y-auto pr-0.5">
+                  {(showAllSubSectors
+                    ? focusedSeries.subSectors
+                    : focusedSeries.subSectors.slice(0, 3)
+                  ).map((sub, sIdx) => {
+                    const subBadge = getFlowStatusBadge(sub.flowScore);
+                    return (
+                      <div
+                        key={sub.id}
+                        className="flex items-center justify-between gap-1.5 rounded-lg border border-slate-800 bg-slate-950/85 px-2 py-1 text-[10.5px]"
+                      >
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9.5px] font-extrabold ${
+                              sub.flowScore >= 10
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : sub.flowScore <= -10
+                                ? 'bg-rose-500/20 text-rose-300'
+                                : 'bg-slate-800 text-slate-300'
+                            }`}
+                          >
+                            {sIdx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-slate-100">
+                              {sub.nameTh}
+                            </div>
+                            <div className="flex items-center gap-1.5 text-[9.5px] text-slate-400">
+                              <span className="font-mono text-slate-300">{sub.symbol}</span>
+                              <span>
+                                1M{' '}
+                                <strong
+                                  className={
+                                    sub.change1mPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                                  }
+                                >
+                                  {sub.change1mPct >= 0 ? `+${sub.change1mPct}%` : `${sub.change1mPct}%`}
+                                </strong>
+                              </span>
+                              <span>
+                                3M{' '}
+                                <strong
+                                  className={
+                                    sub.change3mPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                                  }
+                                >
+                                  {sub.change3mPct >= 0 ? `+${sub.change3mPct}%` : `${sub.change3mPct}%`}
+                                </strong>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded border px-1 py-0.2 text-[9px] font-bold ${subBadge.bgClass} ${subBadge.colorClass}`}
+                        >
+                          {subBadge.labelTh}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

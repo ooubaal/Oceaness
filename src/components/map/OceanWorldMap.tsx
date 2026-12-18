@@ -173,7 +173,7 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
   const selectedNode = selectedNodeId ? allNodeMap.get(selectedNodeId) ?? null : null;
 
   return (
-    <div className="relative h-[560px] w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950 shadow-2xl">
+    <div className="relative h-[400px] w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950 shadow-2xl lg:h-full lg:min-h-0">
       {/* แถบคำแนะนำด้านบนซ้าย */}
       <div className="absolute left-3 top-3 z-[500] flex flex-wrap items-center gap-2">
         <button

@@ -175,7 +175,7 @@ export const AssetTreemapHeatmap: React.FC<AssetTreemapHeatmapProps> = ({
   const groupNodes = hierarchyRoot?.children ?? [];
 
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950 shadow-2xl">
+    <div className="relative flex h-[420px] flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950 shadow-2xl lg:h-full lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-900/70 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-cyan-400" />
@@ -237,7 +237,7 @@ export const AssetTreemapHeatmap: React.FC<AssetTreemapHeatmapProps> = ({
         </div>
       </div>
 
-      <div className="relative h-[515px] w-full bg-[#070f1d]">
+      <div className="relative flex-1 min-h-0 w-full bg-[#070f1d]">
         {!hierarchyRoot ? (
           <div className="flex h-full items-center justify-center text-sm text-slate-400">
             ไม่มีข้อมูลสินทรัพย์ที่ตรงกับตัวกรองในภูมิภาคนี้

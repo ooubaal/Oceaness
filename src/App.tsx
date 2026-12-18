@@ -178,7 +178,7 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#040914] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#040914] text-slate-100 lg:h-screen lg:overflow-hidden">
       <GlobalLiquidityCompassBar
         compass={currentSnapshot.compass}
         allNodes={currentSnapshot.nodes}
@@ -205,141 +205,145 @@ export const App: React.FC = () => {
         }
       />
 
-      <div className="mx-auto max-w-[1480px] px-4 pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/90 bg-slate-900/65 px-3 py-2 shadow-lg">
-          <div className="flex items-center gap-1 rounded-xl bg-slate-950 p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode('map')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                viewMode === 'map'
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Globe2 className="h-3.5 w-3.5" />
-              <span>แผนที่โลก</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('treemap')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                viewMode === 'treemap'
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span>ตารางสัดส่วนเงิน</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('cycle')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                viewMode === 'cycle'
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Activity className="h-3.5 w-3.5" />
-              <span>กระดานวัฏจักร</span>
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1">
-            {REGION_OPTIONS.map((reg) => (
+      {/* พื้นที่หลักแบบ Single-Screen Cockpit (เต็ม 100vh บนเดสก์ท็อป อ่านครบทุกอย่างไม่ต้องเลื่อน) */}
+      <main className="mx-auto grid w-full max-w-[1680px] flex-1 min-h-0 grid-cols-1 gap-2.5 px-3 py-2 lg:grid-cols-12">
+        <div className="flex min-h-0 flex-col gap-2 lg:col-span-7 xl:col-span-8">
+          {/* แถบเครื่องมือมุมมอง + ภูมิภาค + สินทรัพย์ (แถวเดียวกะทัดรัด) */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-1.5 rounded-xl border border-slate-800/90 bg-slate-900/70 px-2.5 py-1.5 shadow">
+            <div className="flex items-center gap-0.5 rounded-lg bg-slate-950 p-0.5">
               <button
-                key={reg.id}
                 type="button"
-                onClick={() => handleSelectRegion(reg.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  selectedRegion === reg.id
-                    ? 'bg-slate-800 text-cyan-300 ring-1 ring-cyan-500/50'
+                onClick={() => setViewMode('map')}
+                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                  viewMode === 'map'
+                    ? 'bg-cyan-500 text-slate-950'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                {reg.labelTh}
+                <Globe2 className="h-3 w-3" />
+                <span>แผนที่โลก</span>
               </button>
-            ))}
-          </div>
+              <button
+                type="button"
+                onClick={() => setViewMode('treemap')}
+                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                  viewMode === 'treemap'
+                    ? 'bg-cyan-500 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <LayoutGrid className="h-3 w-3" />
+                <span>ตารางสัดส่วน</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('cycle')}
+                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                  viewMode === 'cycle'
+                    ? 'bg-cyan-500 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Activity className="h-3 w-3" />
+                <span>กระดานวัฏจักร</span>
+              </button>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setSelectedAssetFilter('ALL')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                selectedAssetFilter === 'ALL'
-                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              ทุกสินทรัพย์
-            </button>
-            {(Object.keys(ASSET_META) as AssetClassId[]).map((assetId) => {
-              const meta = ASSET_META[assetId];
-              return (
+            <div className="flex flex-wrap items-center gap-0.5">
+              {REGION_OPTIONS.map((reg) => (
                 <button
-                  key={assetId}
+                  key={reg.id}
                   type="button"
-                  onClick={() => setSelectedAssetFilter(assetId)}
-                  className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
-                    selectedAssetFilter === assetId
-                      ? 'bg-slate-800 text-white ring-1 ring-cyan-400'
+                  onClick={() => handleSelectRegion(reg.id)}
+                  className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                    selectedRegion === reg.id
+                      ? 'bg-slate-800 text-cyan-300 ring-1 ring-cyan-500/50'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  {meta.emoji} {meta.shortTh}
+                  {reg.labelTh}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+              ))}
+            </div>
 
-      <main className="mx-auto grid max-w-[1480px] grid-cols-1 gap-4 px-4 py-3.5 lg:grid-cols-12">
-        <div className="flex flex-col gap-3 lg:col-span-8">
-          <Suspense
-            fallback={
-              <div className="flex h-[560px] w-full items-center justify-center rounded-2xl border border-slate-800/90 bg-slate-950 text-xs text-slate-400">
-                กำลังโหลดแผนภาพ...
-              </div>
-            }
-          >
-            {viewMode === 'map' && (
-              <OceanWorldMap
-                nodes={filteredNodes}
-                allNodes={currentSnapshot.nodes}
-                currents={currentSnapshot.currents}
-                forecastsByNode={forecastsByNode}
-                horizon={horizon}
-                selectedRegion={selectedRegion}
-                selectedAssetFilter={selectedAssetFilter}
-                selectedNodeId={activeSelectedNode.id}
-                onSelectNode={handleSelectCountry}
-                showCurrents={showCurrents}
-                onToggleCurrents={() => setShowCurrents((v) => !v)}
-              />
-            )}
-            {viewMode === 'treemap' && (
-              <AssetTreemapHeatmap
-                nodes={filteredNodes}
-                forecastsByNode={forecastsByNode}
-                horizon={horizon}
-                selectedAssetFilter={selectedAssetFilter}
-                selectedNodeId={activeSelectedNode.id}
-                onSelectNode={handleSelectCountry}
-              />
-            )}
-            {viewMode === 'cycle' && (
-              <CycleBoardView
-                nodes={filteredNodes}
-                forecastsByNode={forecastsByNode}
-                horizon={horizon}
-                selectedNodeId={activeSelectedNode.id}
-                onSelectNode={handleSelectCountry}
-              />
-            )}
-          </Suspense>
+            <div className="flex flex-wrap items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => setSelectedAssetFilter('ALL')}
+                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                  selectedAssetFilter === 'ALL'
+                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                ทั้งหมด
+              </button>
+              {(Object.keys(ASSET_META) as AssetClassId[]).map((assetId) => {
+                const meta = ASSET_META[assetId];
+                return (
+                  <button
+                    key={assetId}
+                    type="button"
+                    onClick={() => setSelectedAssetFilter(assetId)}
+                    title={meta.labelTh}
+                    className={`rounded-md px-1.5 py-1 text-[11px] font-medium transition ${
+                      selectedAssetFilter === assetId
+                        ? 'bg-slate-800 text-white ring-1 ring-cyan-400'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {meta.emoji} <span className="hidden xl:inline">{meta.shortTh}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* พื้นที่แผนที่ / ตาราง / กระดานวัฏจักร ยืดหยุ่นเต็มพื้นที่ที่เหลือ */}
+          <div className="flex-1 min-h-0">
+            <Suspense
+              fallback={
+                <div className="flex h-full min-h-[340px] w-full items-center justify-center rounded-2xl border border-slate-800/90 bg-slate-950 text-xs text-slate-400">
+                  กำลังโหลดแผนภาพ...
+                </div>
+              }
+            >
+              {viewMode === 'map' && (
+                <OceanWorldMap
+                  nodes={filteredNodes}
+                  allNodes={currentSnapshot.nodes}
+                  currents={currentSnapshot.currents}
+                  forecastsByNode={forecastsByNode}
+                  horizon={horizon}
+                  selectedRegion={selectedRegion}
+                  selectedAssetFilter={selectedAssetFilter}
+                  selectedNodeId={activeSelectedNode.id}
+                  onSelectNode={handleSelectCountry}
+                  showCurrents={showCurrents}
+                  onToggleCurrents={() => setShowCurrents((v) => !v)}
+                />
+              )}
+              {viewMode === 'treemap' && (
+                <AssetTreemapHeatmap
+                  nodes={filteredNodes}
+                  forecastsByNode={forecastsByNode}
+                  horizon={horizon}
+                  selectedAssetFilter={selectedAssetFilter}
+                  selectedNodeId={activeSelectedNode.id}
+                  onSelectNode={handleSelectCountry}
+                />
+              )}
+              {viewMode === 'cycle' && (
+                <CycleBoardView
+                  nodes={filteredNodes}
+                  forecastsByNode={forecastsByNode}
+                  horizon={horizon}
+                  selectedNodeId={activeSelectedNode.id}
+                  onSelectNode={handleSelectCountry}
+                />
+              )}
+            </Suspense>
+          </div>
 
           <HistoricalReplayBar
             snapshots={effectiveSnapshots}
@@ -353,7 +357,7 @@ export const App: React.FC = () => {
           />
         </div>
 
-        <div className="lg:col-span-4">
+        <div className="min-h-0 lg:col-span-5 xl:col-span-4">
           <CountryForecastInspector
             node={activeSelectedNode}
             allNodes={currentSnapshot.nodes}

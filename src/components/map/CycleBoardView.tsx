@@ -78,7 +78,7 @@ export const CycleBoardView: React.FC<CycleBoardViewProps> = ({
   onSelectNode,
 }) => {
   return (
-    <div className="flex min-h-[560px] flex-col rounded-2xl border border-slate-800/90 bg-slate-950 p-4 shadow-2xl">
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto rounded-2xl border border-slate-800/90 bg-slate-950 p-3 shadow-2xl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-emerald-400" />
