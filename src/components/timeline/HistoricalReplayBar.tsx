@@ -91,6 +91,15 @@ export const HistoricalReplayBar: React.FC<HistoricalReplayBarProps> = ({
             <span>ย้อนเวลา:</span>
           </span>
 
+          {!isLive && (
+            <span
+              title="ข้อมูลรายไตรมาสย้อนหลังเป็นการจำลองพลวัตกระแสเงินตามเหตุการณ์มหภาคจริง (Historical Regime Simulation)"
+              className="rounded border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-200"
+            >
+              จำลองจากเหตุการณ์จริง
+            </span>
+          )}
+
           {/* ปุ่มปี */}
           <div className="flex flex-wrap items-center gap-1">
             {years.map((yr) => {

@@ -36,14 +36,24 @@
 }
 
 .ocean-node-card {
-  border-radius: 10px;
+  border-radius: 9px;
   border-width: 1px;
   border-style: solid;
-  background: rgba(8, 15, 28, 0.9);
+  background: rgba(8, 15, 28, 0.92);
   backdrop-filter: blur(8px);
-  padding: 4px 7px;
-  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.75);
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  padding: 3px 6px;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.8);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.ocean-node-card .ocean-card-detail {
+  display: none;
+}
+
+.ocean-node-card.is-expanded .ocean-card-detail,
+.ocean-node-card:hover .ocean-card-detail {
+  display: flex;
 }
 
 .ocean-div-icon:hover {

@@ -173,7 +173,7 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
   );
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    <div className="mt-1.5 flex flex-col gap-1.5">
       {/* แถบแนวโน้มโอกาสเงินไหลเข้าประเทศรวม 5 ช่วงเวลา */}
       <div className="grid grid-cols-5 gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-1">
         {ORDERED_HORIZONS.map((h, i) => {
@@ -212,8 +212,8 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
       </div>
 
       {/* กราฟเส้นแนวโน้มแยกตามสินทรัพย์ (NOW -> 12M) */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
-        <div className="mb-1 flex items-center justify-between text-[11px]">
+      <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2">
+        <div className="mb-0.5 flex items-center justify-between text-[11px]">
           <span className="font-bold text-white">
             กราฟแนวโน้มสินทรัพย์ (ตอนนี้ → 12M)
           </span>
@@ -234,7 +234,7 @@ export const AssetForecastTrendChart: React.FC<AssetForecastTrendChartProps> = (
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="h-[154px] w-full select-none overflow-visible"
+          className="h-[126px] w-full select-none overflow-visible xl:h-[144px]"
         >
           {yTicks.map((tick) => {
             const y = getY(tick);

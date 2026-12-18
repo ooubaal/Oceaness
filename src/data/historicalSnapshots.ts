@@ -349,8 +349,8 @@ export const BASE_CURRENT_NODES: CountryLiquidityNode[] = [
   },
   {
     id: 'latam',
-    nameTh: 'ละตินอเมริกา',
-    nameEn: 'Latin America (Brazil/Mexico)',
+    nameTh: 'บราซิล & ละตินฯ',
+    nameEn: 'Brazil & South America (BRICS Proxy)',
     flag: '🇧🇷',
     region: 'EM',
     blocs: ['BRICS'],

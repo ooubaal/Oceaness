@@ -33,7 +33,7 @@ const REGION_TITLES: Record<RegionFilterId, string> = {
   ALL: 'โลก',
   ASEAN: 'อาเซียน',
   BRICS: ' BRICS+',
-  G7: ' G7',
+  G7: ' G7+',
   APAC: 'เอเชีย',
   NA: 'อเมริกา',
   EU: 'ยุโรป',

@@ -5,6 +5,7 @@ import { BASE_CURRENT_NODES, DEFAULT_LIVE_COMPASS } from '../../data/historicalS
 import { QUARTERLY_SNAPSHOTS } from '../../data/quarterlyTimeline';
 import { computeAllNodeForecasts, detectLiquidityAnomalies } from '../probabilityEngine';
 import { getShortCountryName, nodeMatchesRegionFilter } from '../formatters';
+import { reconcileNodeM2Shares } from '../../api/freeMarketPipeline';
 import { buildExecutiveHighlight } from '../../components/highlight/HighlightForNowBanner';
 import {
   ORDERED_HORIZONS,
@@ -152,11 +153,42 @@ describe('Oceaness Financial & Mathematical Invariants', () => {
     }
   });
 
-  it('6. ไฟล์แคช FRED/WorldBank และสมุดบันทึก Forward-Testing ต้องมีโครงสร้างถูกต้องครบ 14 ตลาดหุ้นโลก', () => {
+  it('6. ไฟล์แคช FRED/IMF/WorldBank และสมุดบันทึก Forward-Testing ต้องครบ 14 ตลาด ไม่มี GDP/CPI ว่าง และบันทึก indexSymbol ครบ', () => {
     expect(snapshotJson.globalM2TrillionUsd).toBeGreaterThan(80);
     expect(Object.keys(snapshotJson.countries).length).toBe(14);
+
+    // ทุกตลาดทั้ง 14 แห่ง (รวมไทย ยูโรโซน เกาหลี/ไต้หวัน ออสฯ/แคนาดา) ต้องมีทั้ง GDP, CPI, 10Y Yield และ M2 ($T) ครบไม่เป็น null
+    for (const [, c] of Object.entries(snapshotJson.countries)) {
+      expect(c.gdpGrowthPct).not.toBeNull();
+      expect(c.inflationPct).not.toBeNull();
+      expect(typeof c.tenYearYieldPct).toBe('number');
+      expect(typeof c.realM2TrillionUsd).toBe('number');
+    }
+
+    // ตรวจสมดุล M2 ($T) เทียบสัดส่วน (%) ด้วย reconcileNodeM2Shares
+    const testNodes = BASE_CURRENT_NODES.map((n) => ({
+      ...n,
+      m2AmountTrillionUsd:
+        n.id === 'global-digital'
+          ? 3.25
+          : (snapshotJson.countries as Record<string, { realM2TrillionUsd: number }>)[n.id]
+              ?.realM2TrillionUsd ?? n.m2AmountTrillionUsd,
+    }));
+    const reconciled = reconcileNodeM2Shares(testNodes);
+    const shareTotal = reconciled.nodes.reduce((s, n) => s + n.globalM2SharePct, 0);
+    expect(shareTotal).toBeCloseTo(100.0, 1);
+
+    const usNode = reconciled.nodes.find((n) => n.id === 'us')!;
+    const expectedUsPct = (usNode.m2AmountTrillionUsd / reconciled.totalM2TrillionUsd) * 100;
+    expect(Math.abs(usNode.globalM2SharePct - expectedUsPct)).toBeLessThanOrEqual(0.2);
+
+    // ตรวจว่า Cohort ล่าสุดใน Forward-Test Ledger บันทึก indexSymbol ป้องกันบั๊กสลับดัชนีแล้ว
     expect(Array.isArray(historyJson.cohorts)).toBe(true);
     expect(historyJson.totalCohortsLogged).toBeGreaterThanOrEqual(1);
+    const latestCohort = historyJson.cohorts[historyJson.cohorts.length - 1] as {
+      signals: Record<string, { indexSymbol?: string }>;
+    };
+    expect(typeof latestCohort.signals.th.indexSymbol).toBe('string');
 
     const alerts = detectLiquidityAnomalies(BASE_CURRENT_NODES, DEFAULT_LIVE_COMPASS);
     expect(Array.isArray(alerts)).toBe(true);

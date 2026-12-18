@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -7,6 +7,7 @@ import {
   Marker,
   Tooltip,
   useMap,
+  useMapEvents,
 } from 'react-leaflet';
 import L from 'leaflet';
 import { ZoomIn, ZoomOut, RotateCcw, Waves } from 'lucide-react';
@@ -76,6 +77,15 @@ function MapViewportController({
     map.flyTo(vp.center, vp.zoom, { duration: 0.8 });
   }, [selectedRegion, map]);
 
+  return null;
+}
+
+function MapZoomObserver({ onZoomChange }: { onZoomChange: (z: number) => void }) {
+  useMapEvents({
+    zoomend: (e) => {
+      onZoomChange(e.target.getZoom());
+    },
+  });
   return null;
 }
 
@@ -166,6 +176,8 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
   showCurrents,
   onToggleCurrents,
 }) => {
+  const [currentZoom, setCurrentZoom] = useState<number>(2);
+
   const allNodeMap = useMemo(() => {
     const m = new Map<string, CountryLiquidityNode>();
     allNodes.forEach((n) => m.set(n.id, n));
@@ -214,6 +226,7 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
         />
 
         <MapViewportController selectedRegion={selectedRegion} selectedNode={selectedNode} />
+        <MapZoomObserver onZoomChange={setCurrentZoom} />
         <CustomZoomButtons />
 
         {/* วาดเส้นกระแสน้ำเงินทุน (คงเส้นข้ามภูมิภาคไว้แม้จะกรองดูเฉพาะทวีป) */}
@@ -324,33 +337,36 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
           const flagSvg = getCountryFlagSvgHtml(node.id);
           const shortName = getShortCountryName(node);
 
+          const isExpandedCard = isSelected || currentZoom >= 3;
+          const metricText =
+            horizon === 'NOW'
+              ? `${node.globalM2SharePct}%`
+              : `${forecast?.inflowProbabilityPct ?? 50}%`;
+
           const cardHtml = `
-            <div class="ocean-node-card ${
-              isSelected ? 'ring-2 ring-cyan-400 scale-105' : ''
-            }" style="border-color: ${isSelected ? '#22d3ee' : heatColor + '99'};">
+            <div class="ocean-node-card ${isExpandedCard ? 'is-expanded' : ''} ${
+            isSelected ? 'ring-2 ring-cyan-400 scale-105' : ''
+          }" style="border-color: ${isSelected ? '#22d3ee' : heatColor + '99'};">
               <div class="flex items-center justify-between gap-1.5">
-                <span class="inline-flex items-center gap-1.5 font-bold text-[11px] text-white truncate">
+                <span class="inline-flex items-center gap-1 font-bold text-[10.5px] text-white">
                   ${flagSvg}
-                  <span class="truncate">${shortName}</span>
+                  <span>${shortName}</span>
                 </span>
-                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0" style="background:${heatColor}33; color:${
+                <span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1 py-0.2 rounded shrink-0" style="background:${heatColor}33; color:${
             effectiveFlow >= 0 ? '#6ee7b7' : '#fda4af'
           }">
-                  ${
-                    horizon === 'NOW'
-                      ? `${node.globalM2SharePct}%`
-                      : `${forecast?.inflowProbabilityPct ?? 50}%`
-                  }
+                  <span style="font-size:9.5px">${domMeta.emoji}</span>
+                  <span>${metricText}</span>
                 </span>
               </div>
-              <div class="mt-1 flex items-center justify-between gap-1">
-                <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-bold bg-slate-800/95 text-white" style="border: 1px solid ${domMeta.accentColor}88">
+              <div class="ocean-card-detail mt-1 items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold bg-slate-800/95 text-white" style="border: 1px solid ${domMeta.accentColor}88">
                   <span>${domMeta.emoji}</span>
                   <span>${domMeta.shortTh} ${dominantAsset?.displayPct ?? 0}%</span>
                 </span>
                 ${
                   weakMeta && weakestAsset
-                    ? `<span class="inline-flex items-center rounded px-1 py-0.5 text-[9.5px] text-slate-400 opacity-45" title="สัดส่วนน้อยสุด: ${weakMeta.labelTh}">
+                    ? `<span class="inline-flex items-center rounded px-1 py-0.5 text-[9px] text-slate-400 opacity-55" title="สัดส่วนน้อยสุด: ${weakMeta.labelTh}">
                         ${weakMeta.emoji}${weakestAsset.displayPct}%
                       </span>`
                     : ''
@@ -359,23 +375,30 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
             </div>
           `;
 
-          const anchorOffsets: Record<string, [number, number]> = {
-            uk: [95, 52],
-            eu: [55, 22],
-            ch: [70, -8],
-            cn: [72, 48],
-            jp: [18, 30],
-            in: [122, 18],
-            th: [28, 34],
-            asean: [42, -12],
-            me: [115, 26],
+          // จัดมุมยึดป้าย (Anchor Offset) แยกทิศทางในโซนหนาแน่น (ยุโรป, ตะวันออกกลาง/อินเดีย, เอเชียตะวันออก/อาเซียน) เพื่อไม่ให้ป้ายทับกันที่ Zoom 2
+          const compactAnchorOffsets: Record<string, [number, number]> = {
+            us: [56, 14],
+            latam: [58, 14],
+            'global-digital': [68, 14],
+            uk: [108, 32],
+            eu: [-6, 28],
+            ch: [98, -6],
+            me: [142, 30],
+            in: [86, 10],
+            za: [54, 14],
+            cn: [84, 34],
+            'kr-tw': [-8, 12],
+            jp: [44, 30],
+            th: [28, 20],
+            asean: [48, -10],
+            'au-ca': [54, 14],
           };
-          const [ax, ay] = anchorOffsets[node.id] ?? [72, 24];
+          const [ax, ay] = compactAnchorOffsets[node.id] ?? [56, 14];
 
           const divIcon = L.divIcon({
             html: cardHtml,
             className: 'ocean-div-icon',
-            iconSize: [148, 50],
+            iconSize: isExpandedCard ? [142, 48] : [116, 26],
             iconAnchor: [ax, ay],
           });
 
@@ -405,6 +428,7 @@ export const OceanWorldMap: React.FC<OceanWorldMapProps> = ({
               <Marker
                 position={node.coordinates}
                 icon={divIcon}
+                zIndexOffset={isSelected ? 900 : 0}
                 eventHandlers={{ click: () => onSelectNode(node.id) }}
               >
                 <Tooltip direction="top" offset={[0, -24]}>

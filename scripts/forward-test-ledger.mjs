@@ -1,8 +1,9 @@
 /**
  * ระบบบันทึกคำทำนายรายสัปดาห์และวัดผลความแม่นยำจริง (Live Forward-Testing Ledger)
  * - เก็บสะสมสูงสุด 52 สัปดาห์ใน public/cache/forecast-history.json (ขนาดไฟล์เล็ก < 25 KB ไม่รก Git)
+ * - บันทึก indexSymbol คู่กับ indexPriceAtForecast เสมอ เพื่อป้องกันความคลาดเคลื่อนกรณีสัญลักษณ์ดัชนีสลับตัว (เช่น ^SET.BK <-> THD)
  * - เมื่อเวลาผ่านไปครบ 25+ วัน (1M) หรือ 80+ วัน (3M) ระบบจะตรวจเทียบทิศทางที่เคยทำนายไว้
- *   กับผลตอบแทนดัชนีหุ้น + ค่าเงินที่เกิดขึ้นจริง เพื่อคำนวณ Realized Win Rate อัตโนมัติ
+ *   กับผลตอบแทนดัชนีหุ้นที่เกิดขึ้นจริง (เฉพาะคู่ที่ indexSymbol ตรงกัน) เพื่อคำนวณ Realized Win Rate อัตโนมัติ
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -28,9 +29,16 @@ function computeCohortSignals(countries, fxRates, us10yYield) {
     const gdp = c.gdpGrowthPct ?? 2.2;
     const cpi = c.inflationPct ?? 2.4;
     const eq3m = c.indexChange3mPct ?? 0;
-    const realYield = (id === 'us' ? us10yYield : 3.0) - cpi;
+    const nominal10y = c.tenYearYieldPct ?? (id === 'us' ? us10yYield : 3.2);
+    const realYield = nominal10y - cpi;
     const score = (gdp - 2.3) * 3.5 + eq3m * 0.9 + realYield * 1.8;
-    return { id, score, indexPrice: c.indexPrice, fxRate: fxRates[c.currencyCode] ?? 1 };
+    return {
+      id,
+      score,
+      indexSymbol: c.indexSymbol || null,
+      indexPrice: c.indexPrice,
+      fxRate: fxRates[c.currencyCode] ?? 1,
+    };
   });
 
   const mean =
@@ -42,6 +50,7 @@ function computeCohortSignals(countries, fxRates, us10yYield) {
     signals[item.id] = {
       predictedDirection: rel >= 0 ? 'inflow' : 'outflow',
       relativeScore: rel,
+      indexSymbol: item.indexSymbol,
       indexPriceAtForecast: item.indexPrice,
     };
   }
@@ -110,10 +119,19 @@ export async function updateForwardTestLedger(snapshot, fxRates = {}) {
     // คำนวณผลตอบแทนเฉลี่ยของทุกตลาดในช่วงเวลานั้นเพื่อวัด Relative Outperformance (Zero-Sum)
     const diffs = [];
     for (const [id, pastSig] of Object.entries(past.signals || {})) {
-      const currPrice = snapshot.countries?.[id]?.indexPrice;
+      const currCountry = snapshot.countries?.[id];
+      const currPrice = currCountry?.indexPrice;
+      const currSymbol = currCountry?.indexSymbol;
       const oldPrice = pastSig?.indexPriceAtForecast;
+      const oldSymbol = pastSig?.indexSymbol;
+
+      // ข้ามทันทีหากสัญลักษณ์ดัชนีคนละตัว (เช่น รอบก่อนใช้ THD แล้วรอบนี้ใช้ ^SET.BK)
+      if (oldSymbol && currSymbol && oldSymbol !== currSymbol) continue;
+
       if (currPrice && oldPrice && oldPrice > 0) {
         const pctReturn = ((currPrice - oldPrice) / oldPrice) * 100;
+        // ป้องกันข้อมูลรุ่นเก่าที่ยังไม่มี indexSymbol หากราคากระโดดผิดปกติเกิน 75% จากการสลับดัชนี
+        if (!oldSymbol && Math.abs(pctReturn) > 75) continue;
         diffs.push({ id, predictedDirection: pastSig.predictedDirection, pctReturn });
       }
     }

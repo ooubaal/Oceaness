@@ -5,15 +5,17 @@ export function clamp(val: number, min: number, max: number): number {
 }
 
 const SHORT_COUNTRY_NAMES: Record<string, string> = {
+  th: 'ไทย',
   us: 'สหรัฐฯ',
   asean: 'สิงคโปร์/อาเซียน',
   'kr-tw': 'เกาหลี/ไต้หวัน',
   'au-ca': 'ออสฯ/แคนาดา',
+  latam: 'บราซิล/ละตินฯ',
   za: 'แอฟริกาใต้',
   uk: 'อังกฤษ',
   ch: 'สวิสฯ',
   me: 'ตะวันออกกลาง',
-  'global-digital': 'คริปโต/ทองคำโลก',
+  'global-digital': 'พูลดิจิทัล',
 };
 
 export function getShortCountryName(node: Pick<CountryLiquidityNode, 'id' | 'nameTh'>): string {

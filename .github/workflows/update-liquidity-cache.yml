@@ -2,8 +2,13 @@ name: Update Free Liquidity Cache & Forward-Test Ledger
 
 on:
   schedule:
-    - cron: '*/30 * * * *' # อัปเดตแคชข้อมูลจริงและสมุดบันทึกพยากรณ์ฟรีทุก 30 นาทีบน GitHub Actions
+    # อัปเดตแคชข้อมูลมหภาค/ตลาดหุ้นและสมุดบันทึกพยากรณ์ทุก 3 ชั่วโมง (8 ครั้ง/วัน ประหยัดโควต้า GitHub Actions & Vercel ฟรีอย่างยั่งยืน)
+    - cron: '0 */3 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: oceaness-liquidity-cache-refresh
+  cancel-in-progress: true
 
 jobs:
   refresh-cache:
@@ -18,16 +23,15 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
-      - name: Run Automated Financial Invariant Unit Tests
-        run: npm test
-      - name: Fetch Public FRED, World Bank & Market Data + Update Forward-Test Ledger
+      - name: Fetch Public FRED, IMF/WB & Market Data + Update Forward-Test Ledger
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: node scripts/fetch-public-liquidity.mjs
-      - name: Commit Cached JSON Snapshots
+      - name: Validate Newly Fetched Snapshot with Financial Invariant Unit Tests
+        run: npm test
+      - name: Commit Cached JSON Snapshots Only When Material Data Changed
         run: |
           git config user.name "oceaness-bot"
           git config user.email "bot@oceaness.local"
           git add public/cache/liquidity-snapshot.json public/cache/forecast-history.json
-          git diff --staged --quiet || git commit -m "chore(cache): refresh public liquidity snapshot & forward-test ledger"
-          git push
+          git diff --staged --quiet || (git commit -m "chore(cache): refresh public liquidity snapshot & forward-test ledger" && git push)

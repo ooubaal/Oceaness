@@ -15,8 +15,8 @@ import {
   computeAllNodeForecasts,
   detectLiquidityAnomalies,
 } from './utils/probabilityEngine';
-import { ASSET_META } from './utils/colorScale';
-import { nodeMatchesRegionFilter } from './utils/formatters';
+import { ASSET_META, CYCLE_META } from './utils/colorScale';
+import { getShortCountryName, nodeMatchesRegionFilter } from './utils/formatters';
 import { GlobalLiquidityCompassBar } from './components/compass/GlobalLiquidityCompassBar';
 import { HighlightForNowBanner } from './components/highlight/HighlightForNowBanner';
 import { CountryForecastInspector } from './components/inspector/CountryForecastInspector';
@@ -46,8 +46,8 @@ const REGION_OPTIONS: Array<{
 }> = [
   { id: 'ALL', labelTh: 'ทั่วโลก', titleTh: 'ดูทุกภูมิภาคทั่วโลก (15 โหนด = 100% M2)' },
   { id: 'ASEAN', labelTh: 'ASEAN', titleTh: 'กลุ่มอาเซียน (ประเทศไทย + สิงคโปร์ & อาเซียน)', isBloc: true },
-  { id: 'BRICS', labelTh: 'BRICS+', titleTh: 'กลุ่มขั้วอำนาจ BRICS+ (จีน อินเดีย บราซิล แอฟริกาใต้ ตะวันออกกลาง)', isBloc: true },
-  { id: 'G7', labelTh: 'G7', titleTh: 'กลุ่ม G7 & พันธมิตรตะวันตก (สหรัฐฯ ยูโรโซน ญี่ปุ่น อังกฤษ แคนาดา/ออสเตรเลีย)', isBloc: true },
+  { id: 'BRICS', labelTh: 'BRICS+', titleTh: 'ตัวแทนกลุ่มขั้วอำนาจ BRICS+ (จีน อินเดีย บราซิล แอฟริกาใต้ และ UAE/GCC)', isBloc: true },
+  { id: 'G7', labelTh: 'G7+', titleTh: 'กลุ่ม G7 & พันธมิตรตลาดพัฒนาแล้วตะวันตก (สหรัฐฯ ยูโรโซน ญี่ปุ่น อังกฤษ แคนาดา และออสเตรเลีย)', isBloc: true },
   { id: 'APAC', labelTh: 'เอเชีย', titleTh: 'ภูมิภาคเอเชีย-แปซิฟิก' },
   { id: 'NA', labelTh: 'อเมริกา', titleTh: 'ทวีปอเมริกาเหนือ' },
   { id: 'EU', labelTh: 'ยุโรป', titleTh: 'ทวีปยุโรป & สวิตเซอร์แลนด์' },
@@ -100,12 +100,24 @@ export const App: React.FC = () => {
   }, [isPlayingHistory]);
 
   const effectiveSnapshots = useMemo(() => {
+    const topLiveNode = [...liveNodes].sort((a, b) => b.netFlowScore - a.netFlowScore)[0];
+    const thLive = liveNodes.find((n) => n.id === 'th');
+    const thCycleLabel = thLive ? CYCLE_META[thLive.cyclePhase].labelTh : 'ระยะฟื้นตัว';
+    const thTopAssetsLabel = thLive
+      ? [...thLive.assets]
+          .sort((a, b) => b.sharePct - a.sharePct)
+          .slice(0, 2)
+          .map((a) => ASSET_META[a.assetClass].shortTh)
+          .join('และ')
+      : 'เงินสดและพันธบัตร';
+    const topLeaderName = topLiveNode ? getShortCountryName(topLiveNode) : 'ตลาดเติบโต';
+
     return QUARTERLY_SNAPSHOTS.map((snap) =>
       snap.id === 'live-current'
         ? {
             ...snap,
-            labelTh: `${snap.periodLabel} — ปัจจุบัน (สด) — M2 โลก $${liveCompass.globalM2TrillionUsd.toFixed(1)}T & เงินทุนหมุนเข้าตลาดเติบโต`,
-            descriptionTh: `ภาพรวมไตรมาสปัจจุบัน (อัปเดตสดจาก FRED M2, World Bank, ECB FX และ Binance): สภาพคล่องโลกอยู่ที่ $${liveCompass.globalM2TrillionUsd.toFixed(1)}T (${liveCompass.globalM2YoYPct >= 0 ? '+' : ''}${liveCompass.globalM2YoYPct}% YoY) ทองคำอยู่ที่ $${liveCompass.goldPriceUsd.toLocaleString()} คู่กับกระแสเงินที่ไหลเข้าตลาดเติบโต ขณะที่ไทยอยู่ในระยะฟื้นตัวโดยมีเงินฝาก พันธบัตร และทองคำเป็นฐานสภาพคล่องหลัก`,
+            labelTh: `${snap.periodLabel} — ปัจจุบัน (สด) — M2 โลก $${liveCompass.globalM2TrillionUsd.toFixed(1)}T • กระแสเงินเด่นที่${topLeaderName}`,
+            descriptionTh: `ภาพรวมไตรมาสปัจจุบัน (ข้อมูลสดจาก FRED, IMF/World Bank, Yahoo GC=F และ ECB): สภาพคล่องโลกอยู่ที่ $${liveCompass.globalM2TrillionUsd.toFixed(1)}T (${liveCompass.globalM2YoYPct >= 0 ? '+' : ''}${liveCompass.globalM2YoYPct}% YoY) DXY ${liveCompass.dxyIndex} ทองคำ $${liveCompass.goldPriceUsd.toLocaleString()} โดยมี${topLeaderName}นำกระแสเงินไหลเข้า ขณะที่ไทยอยู่ใน${thCycleLabel} และมี${thTopAssetsLabel}เป็นฐานสภาพคล่องหลัก`,
             compass: liveCompass,
             nodes: liveNodes,
             currents: liveCurrents,

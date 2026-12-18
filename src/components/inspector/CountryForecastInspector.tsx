@@ -119,9 +119,9 @@ export const CountryForecastInspector: React.FC<CountryForecastInspectorProps> =
       </div>
 
       {panelTab === 'single' ? (
-        <div className="flex flex-1 min-h-0 flex-col overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900/85 p-3 shadow-xl">
-          {/* ปุ่มธงชาติเลือกประเทศทั้ง 15 แห่งแบบกระชับ 3 แถว */}
-          <div className="flex flex-wrap gap-1">
+        <div className="flex flex-1 min-h-0 flex-col overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900/85 p-2.5 shadow-xl">
+          {/* ปุ่มธงชาติเลือกประเทศทั้ง 15 แห่งแบบตาราง 5x3 กะทัดรัด (รองรับทั้งจอ 1366x768 และ 1440x860) */}
+          <div className="grid grid-cols-5 gap-1">
             {orderedPickerNodes.map((n) => {
               const active = n.id === node.id;
               const shortLabel = getShortCountryName(n);
@@ -129,23 +129,23 @@ export const CountryForecastInspector: React.FC<CountryForecastInspectorProps> =
                 <button
                   key={n.id}
                   type="button"
-                  title={`${n.nameTh} (M2 ${n.globalM2SharePct}%)`}
+                  title={`${n.nameTh} ($${n.m2AmountTrillionUsd}T • M2 ${n.globalM2SharePct}%)`}
                   onClick={() => onSelectNode(n.id)}
-                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition ${
+                  className={`inline-flex min-w-0 items-center gap-1 rounded-md border px-1 py-0.5 text-[9.5px] font-semibold transition ${
                     active
                       ? 'border-cyan-400 bg-cyan-500/25 text-white'
                       : 'border-slate-800 bg-slate-950/75 text-slate-300 hover:border-slate-600 hover:text-white'
                   }`}
                 >
                   <CountryFlag nodeId={n.id} />
-                  <span>{shortLabel}</span>
+                  <span className="truncate">{shortLabel}</span>
                 </button>
               );
             })}
           </div>
 
           {/* กล่องสรุปประเทศแบบกระชับ บรรทัดเดียวจบ */}
-          <div className="mt-2 rounded-xl border border-slate-700/80 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/30 px-3 py-2">
+          <div className="mt-1.5 rounded-xl border border-slate-700/80 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/30 px-2.5 py-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
                 <span
@@ -233,12 +233,12 @@ export const CountryForecastInspector: React.FC<CountryForecastInspectorProps> =
             className="mt-2 flex w-full items-center justify-between rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-[11px] font-medium text-slate-400 hover:text-slate-200"
           >
             <span>
-              ข้อมูลเชิงลึก & ความแม่นยำ (
+              ข้อมูลเชิงลึก & ความสอดคล้องโมเดล (
               {horizon === '1M' && compass.forwardTestSummary?.realizedWinRate1MPct != null
                 ? `วัดผลจริง ${compass.forwardTestSummary.realizedWinRate1MPct}%`
                 : horizon === '3M' && compass.forwardTestSummary?.realizedWinRate3MPct != null
                 ? `วัดผลจริง ${compass.forwardTestSummary.realizedWinRate3MPct}%`
-                : `${activeForecast.backtestWinRatePct}%`}
+                : `จำลอง 28 ไตรมาส ${activeForecast.backtestWinRatePct}%`}
               )
             </span>
             {showAdvanced ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}

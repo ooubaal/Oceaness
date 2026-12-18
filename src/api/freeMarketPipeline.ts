@@ -14,7 +14,10 @@ import {
 } from '../data/historicalSnapshots';
 import { clamp } from '../utils/formatters';
 
+export const PIPELINE_SCHEMA_VERSION = 3;
+
 interface CachedLiveBundle {
+  schemaVersion: number;
   timestampIso: string;
   snapshotGeneratedAt?: string;
   compass: GlobalMacroCompass;
@@ -25,10 +28,13 @@ interface CachedLiveBundle {
 
 interface CachedCountryRealData {
   wbCode: string;
+  currencyCode?: string;
   gdpGrowthPct: number | null;
   gdpYear: string | null;
   inflationPct: number | null;
   inflationYear: string | null;
+  tenYearYieldPct?: number;
+  fxChange30dPct?: number;
   indexName: string;
   indexSymbol: string;
   indexPrice: number | null;
@@ -40,16 +46,23 @@ interface CachedCountryRealData {
 }
 
 interface SnapshotFileSchema {
+  schemaVersion?: number;
   generatedAt?: string;
   fredSourceMode?: string;
   globalM2TrillionUsd: number;
   globalM2YoYPct: number;
+  globalDigitalM2TrillionUsd?: number;
   centralBankBalanceSheetTrend?: GlobalMacroCompass['centralBankBalanceSheetTrend'];
   us10yYield: number;
   dxyBaseline: number;
+  dxyChange1mPct?: number;
   usdThbBaseline?: number;
   goldBaselineUsd: number;
+  goldChange24hPct?: number;
   btcBaselineUsd: number;
+  btcChange24hPct?: number;
+  snapshotFxRates?: Record<string, number>;
+  fxRates30dAgo?: Record<string, number>;
   countries?: Record<string, CachedCountryRealData>;
   subSectors?: {
     globalAssets?: Partial<Record<AssetClassId, SubSectorItem[]>>;
@@ -62,7 +75,6 @@ interface SnapshotFileSchema {
 const LOCAL_CACHE_KEY = 'oceaness_liquidity_cache';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
-// เรตอ้างอิงพื้นฐานเพื่อวัดการแข็งค่า/อ่อนค่าของแต่ละสกุลเงินเทียบ USD
 const BASELINE_FX_VS_USD: Record<string, number> = {
   EUR: 0.94,
   JPY: 152.4,
@@ -139,9 +151,15 @@ async function fetchFreeFxRates(): Promise<{
   };
 }
 
-async function fetchFreeCryptoAndGold(
-  fallbackGoldUsd: number,
-  fallbackBtcUsd: number
+/**
+ * ดึงราคาสดของ Bitcoin และ % การเคลื่อนไหวรายวัน โดยราคาทองคำยึดฐานจาก GC=F (Spot/Futures จริงจาก Snapshot)
+ * และปรับตาม % การเคลื่อนไหวระหว่างวันเท่านั้น เพื่อไม่ให้ราคาคลาดเคลื่อนเป็นเหรียญ PAXG
+ */
+async function fetchFreeCryptoAndGoldDelta(
+  goldSpotBaselineUsd: number,
+  goldSnapshotChange24h: number,
+  fallbackBtcUsd: number,
+  btcSnapshotChange24h: number
 ): Promise<{
   btcPrice: number;
   btcChange24h: number;
@@ -152,6 +170,33 @@ async function fetchFreeCryptoAndGold(
   latencyMs: number;
 }> {
   const t0 = performance.now();
+  try {
+    const res = await fetchWithTimeout(
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd&include_24hr_change=true'
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const liveGoldChange = Number(
+        (data?.['pax-gold']?.usd_24h_change ?? goldSnapshotChange24h).toFixed(2)
+      );
+      const driftRatio = (liveGoldChange - goldSnapshotChange24h) / 100;
+      const adjustedGoldSpot = Math.round(goldSpotBaselineUsd * (1 + clamp(driftRatio, -0.03, 0.03)));
+
+      return {
+        btcPrice: Math.round(data?.bitcoin?.usd ?? fallbackBtcUsd),
+        btcChange24h: Number((data?.bitcoin?.usd_24h_change ?? btcSnapshotChange24h).toFixed(2)),
+        goldPrice: adjustedGoldSpot,
+        goldChange24h: liveGoldChange,
+        sourceName: 'Yahoo GC=F + CoinGecko Live Stream',
+        status: 'online',
+        latencyMs: Math.round(performance.now() - t0),
+      };
+    }
+  } catch {
+    // Fallback to Binance
+  }
+
+  const t1 = performance.now();
   try {
     const url =
       'https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22PAXGUSDT%22%5D';
@@ -165,37 +210,23 @@ async function fetchFreeCryptoAndGold(
       const btc = arr.find((x) => x.symbol === 'BTCUSDT');
       const paxg = arr.find((x) => x.symbol === 'PAXGUSDT');
       if (btc) {
+        const liveGoldChange = paxg
+          ? Number(parseFloat(paxg.priceChangePercent).toFixed(2))
+          : goldSnapshotChange24h;
+        const driftRatio = (liveGoldChange - goldSnapshotChange24h) / 100;
+        const adjustedGoldSpot = Math.round(
+          goldSpotBaselineUsd * (1 + clamp(driftRatio, -0.03, 0.03))
+        );
         return {
           btcPrice: Math.round(parseFloat(btc.lastPrice)),
-          btcChange24h: parseFloat(btc.priceChangePercent),
-          goldPrice: paxg ? Math.round(parseFloat(paxg.lastPrice)) : fallbackGoldUsd,
-          goldChange24h: paxg ? parseFloat(paxg.priceChangePercent) : 0.45,
-          sourceName: 'Binance Public Liquidity Stream',
+          btcChange24h: Number(parseFloat(btc.priceChangePercent).toFixed(2)),
+          goldPrice: adjustedGoldSpot,
+          goldChange24h: liveGoldChange,
+          sourceName: 'Yahoo GC=F + Binance Public Stream',
           status: 'online',
-          latencyMs: Math.round(performance.now() - t0),
+          latencyMs: Math.round(performance.now() - t1),
         };
       }
-    }
-  } catch {
-    // Fallback to CoinGecko
-  }
-
-  const t1 = performance.now();
-  try {
-    const res = await fetchWithTimeout(
-      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd&include_24hr_change=true'
-    );
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        btcPrice: Math.round(data?.bitcoin?.usd ?? fallbackBtcUsd),
-        btcChange24h: Number((data?.bitcoin?.usd_24h_change ?? 0).toFixed(2)),
-        goldPrice: Math.round(data?.['pax-gold']?.usd ?? fallbackGoldUsd),
-        goldChange24h: Number((data?.['pax-gold']?.usd_24h_change ?? 0.4).toFixed(2)),
-        sourceName: 'CoinGecko Public API (Fallback)',
-        status: 'fallback',
-        latencyMs: Math.round(performance.now() - t1),
-      };
     }
   } catch {
     // Use snapshot baseline
@@ -203,17 +234,71 @@ async function fetchFreeCryptoAndGold(
 
   return {
     btcPrice: fallbackBtcUsd,
-    btcChange24h: 0,
-    goldPrice: fallbackGoldUsd,
-    goldChange24h: 0.35,
-    sourceName: 'Cached Liquidity Snapshot',
+    btcChange24h: btcSnapshotChange24h,
+    goldPrice: goldSpotBaselineUsd,
+    goldChange24h: goldSnapshotChange24h,
+    sourceName: 'Cached Liquidity Snapshot (GC=F / BTC-USD)',
     status: 'fallback',
     latencyMs: 0,
   };
 }
 
+/**
+ * คำนวณ % การแข็งค่า (+) / อ่อนค่า (-) จริงในรอบ 30 วัน จากเรตปัจจุบันเทียบเรต 30 วันก่อนของ ECB
+ */
+function computeReal30dFxChange(
+  currency: string,
+  liveRates: Record<string, number>,
+  rates30dAgo?: Record<string, number>
+): number | null {
+  const curr = liveRates[currency];
+  const prev30 = rates30dAgo?.[currency];
+  if (!curr || !prev30 || prev30 <= 0) return null;
+  return Number(clamp(((prev30 - curr) / prev30) * 100, -12, 12).toFixed(2));
+}
+
+/**
+ * ปรับสมดุล M2 ($T) และสัดส่วน globalM2SharePct (%) ของทุกโหนดให้ตรงกันทางคณิตศาสตร์ 100%
+ */
+export function reconcileNodeM2Shares(nodes: CountryLiquidityNode[]): {
+  nodes: CountryLiquidityNode[];
+  totalM2TrillionUsd: number;
+  weightedYoYPct: number;
+} {
+  const rawTotal = nodes.reduce((acc, n) => acc + Math.max(0.05, n.m2AmountTrillionUsd), 0);
+  const totalM2TrillionUsd = Number(rawTotal.toFixed(1));
+
+  const weightedYoYSum = nodes.reduce(
+    (acc, n) => acc + Math.max(0.05, n.m2AmountTrillionUsd) * n.m2YoYGrowthPct,
+    0
+  );
+  const weightedYoYPct = Number((weightedYoYSum / Math.max(1, rawTotal)).toFixed(1));
+
+  const reconciled = nodes.map((n) => ({
+    ...n,
+    globalM2SharePct: Number(((n.m2AmountTrillionUsd / Math.max(1, rawTotal)) * 100).toFixed(1)),
+  }));
+
+  // ปรับเศษทศนิยมจากการปัด (0.1%) ที่โหนดใหญ่สุดเพื่อให้ผลรวมเท่ากับ 100.0% พอดี
+  const shareSum = Number(reconciled.reduce((acc, n) => acc + n.globalM2SharePct, 0).toFixed(1));
+  const diff = Number((100.0 - shareSum).toFixed(1));
+  if (Math.abs(diff) > 0 && reconciled.length > 0) {
+    let largestIdx = 0;
+    for (let i = 1; i < reconciled.length; i++) {
+      if (reconciled[i].m2AmountTrillionUsd > reconciled[largestIdx].m2AmountTrillionUsd) {
+        largestIdx = i;
+      }
+    }
+    reconciled[largestIdx] = {
+      ...reconciled[largestIdx],
+      globalM2SharePct: Number((reconciled[largestIdx].globalM2SharePct + diff).toFixed(1)),
+    };
+  }
+
+  return { nodes: reconciled, totalM2TrillionUsd, weightedYoYPct };
+}
+
 export async function loadHybridLiquidityData(forceRefresh = false): Promise<CachedLiveBundle> {
-  // โหลดไฟล์ Snapshot JSON เสมอด้วย no-cache เพื่อตรวจว่าสคริปต์อัปเดตไฟล์ใหม่หรือไม่
   let macroBaseline: SnapshotFileSchema = {
     globalM2TrillionUsd: DEFAULT_LIVE_COMPASS.globalM2TrillionUsd,
     globalM2YoYPct: DEFAULT_LIVE_COMPASS.globalM2YoYPct,
@@ -238,17 +323,21 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
     // fallback defaults
   }
 
-  // ใช้ localStorage Cache หากอายุไม่เกิน 15 นาที และไฟล์ liquidity-snapshot.json ยังเป็นเวอร์ชันเดียวกัน
+  // ตรวจสอบทั้ง Schema Version, จำนวนโหนด (15 โหนด) และ Timestamp ของไฟล์ Snapshot ก่อนใช้ localStorage Cache
   if (!forceRefresh) {
     try {
       const raw = localStorage.getItem(LOCAL_CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CachedLiveBundle;
         const age = Date.now() - new Date(parsed.timestampIso).getTime();
+        const validSchema =
+          parsed.schemaVersion === PIPELINE_SCHEMA_VERSION &&
+          Array.isArray(parsed.nodes) &&
+          parsed.nodes.length === BASE_CURRENT_NODES.length;
         const sameSnapshotVersion =
           !macroBaseline.generatedAt ||
           parsed.snapshotGeneratedAt === macroBaseline.generatedAt;
-        if (age < CACHE_TTL_MS && sameSnapshotVersion) {
+        if (validSchema && age < CACHE_TTL_MS && sameSnapshotVersion) {
           return parsed;
         }
       }
@@ -259,52 +348,83 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
 
   const [fxResult, marketResult] = await Promise.all([
     fetchFreeFxRates(),
-    fetchFreeCryptoAndGold(macroBaseline.goldBaselineUsd, macroBaseline.btcBaselineUsd),
+    fetchFreeCryptoAndGoldDelta(
+      macroBaseline.goldBaselineUsd,
+      macroBaseline.goldChange24hPct ?? 0.35,
+      macroBaseline.btcBaselineUsd,
+      macroBaseline.btcChange24hPct ?? 0
+    ),
   ]);
 
-  const eurRate = fxResult.rates.EUR || BASELINE_FX_VS_USD.EUR;
-  const jpyRate = fxResult.rates.JPY || BASELINE_FX_VS_USD.JPY;
   const usdThbRate = Number(
     (fxResult.rates.THB || macroBaseline.usdThbBaseline || BASELINE_FX_VS_USD.THB).toFixed(2)
   );
-  const dxyProxy = Number(
+
+  // ใช้ DXY จริงจาก Snapshot (DX-Y.NYB) และปรับเฉพาะส่วนต่างระหว่างเรต EUR/JPY สดกับเรตตอนสร้าง Snapshot (ไม่บวกซ้ำสองรอบ!)
+  const snapEur = macroBaseline.snapshotFxRates?.EUR ?? fxResult.rates.EUR ?? BASELINE_FX_VS_USD.EUR;
+  const liveEur = fxResult.rates.EUR ?? snapEur;
+  const snapJpy = macroBaseline.snapshotFxRates?.JPY ?? fxResult.rates.JPY ?? BASELINE_FX_VS_USD.JPY;
+  const liveJpy = fxResult.rates.JPY ?? snapJpy;
+
+  const eurIntraDriftPct = snapEur > 0 ? (liveEur - snapEur) / snapEur : 0;
+  const jpyIntraDriftPct = snapJpy > 0 ? (liveJpy - snapJpy) / snapJpy : 0;
+  const dxyIndex = Number(
     clamp(
-      macroBaseline.dxyBaseline + (eurRate - 0.94) * 35 + (jpyRate - 152) * 0.08,
-      92,
-      114
+      macroBaseline.dxyBaseline * (1 + eurIntraDriftPct * 0.576 + jpyIntraDriftPct * 0.136),
+      88,
+      118
     ).toFixed(2)
   );
 
   const riskDelta =
-    marketResult.btcChange24h * 2.2 -
-    marketResult.goldChange24h * 1.8 -
-    (dxyProxy - 102) * 1.4;
-  const riskSentimentScore = Math.round(clamp(62 + riskDelta, 15, 92));
+    marketResult.btcChange24h * 2.0 -
+    marketResult.goldChange24h * 1.6 -
+    (dxyIndex - 103.5) * 1.1;
+  const riskSentimentScore = Math.round(clamp(60 + riskDelta, 15, 92));
 
-  const updatedNodes: CountryLiquidityNode[] = BASE_CURRENT_NODES.map((node) => {
+  const fallbackM2Scale = macroBaseline.globalM2TrillionUsd / 110.4;
+
+  const rawUpdatedNodes: CountryLiquidityNode[] = BASE_CURRENT_NODES.map((node) => {
     const realCountry = macroBaseline.countries?.[node.id];
+    const effective10yYield =
+      realCountry?.tenYearYieldPct ??
+      (node.id === 'us' ? macroBaseline.us10yYield : node.tenYearYieldPct);
 
-    // คำนวณการแข็งค่า (+) / อ่อนค่า (-) ของสกุลเงินประเทศนั้นเทียบ USD จากเรตสดของ ECB
-    let liveFxChangePct = node.fxChangePct;
-    const baseFx = BASELINE_FX_VS_USD[node.currencyCode];
-    const currentFx = fxResult.rates[node.currencyCode];
-    if (baseFx && currentFx) {
-      // หากตัวเลขเรตต่อ 1 USD ลดลง แปลว่าสกุลเงินนั้นแข็งค่าขึ้น (+)
-      liveFxChangePct = Number(clamp(((baseFx - currentFx) / baseFx) * 18, -2.5, 2.5).toFixed(2));
-    } else if (node.currencyCode === 'USD' && node.id === 'us') {
-      liveFxChangePct = Number(clamp((dxyProxy - 101.5) * 0.35, -2.0, 2.0).toFixed(2));
+    // คำนวณ % การเปลี่ยนแปลงค่าเงินจริงในรอบ 30 วัน (สำหรับ au-ca ถ่วงน้ำหนักตะกร้า 52% AUD + 48% CAD)
+    let liveFxChangePct = realCountry?.fxChange30dPct ?? node.fxChangePct;
+    if (node.id === 'us') {
+      liveFxChangePct = Number((macroBaseline.dxyChange1mPct ?? node.fxChangePct).toFixed(2));
+    } else if (node.id === 'au-ca') {
+      const aud30 = computeReal30dFxChange('AUD', fxResult.rates, macroBaseline.fxRates30dAgo);
+      const cad30 = computeReal30dFxChange('CAD', fxResult.rates, macroBaseline.fxRates30dAgo);
+      if (aud30 != null && cad30 != null) {
+        liveFxChangePct = Number((aud30 * 0.52 + cad30 * 0.48).toFixed(2));
+      } else if (aud30 != null) {
+        liveFxChangePct = aud30;
+      }
+    } else if (node.id !== 'global-digital') {
+      const fx30 = computeReal30dFxChange(
+        node.currencyCode,
+        fxResult.rates,
+        macroBaseline.fxRates30dAgo
+      );
+      if (fx30 != null) liveFxChangePct = fx30;
     }
 
-    // สร้างรายการกลุ่มย่อยของหมวดเงินสด/ตลาดเงิน (Cash Sub-Sectors) จากดอกเบี้ยนโยบายและค่าเงินสด
+    const chf30d =
+      computeReal30dFxChange('CHF', fxResult.rates, macroBaseline.fxRates30dAgo) ?? 0.35;
+
     const cashSubSectors: SubSectorItem[] = [
       {
         id: `${node.id}-local-deposit`,
         nameTh: `เงินฝาก & ตลาดเงินสกุล ${node.currencyCode} (ดอกเบี้ย ~${node.policyRatePct}%)`,
         symbol: `${node.currencyCode}-MMF`,
-        change1mPct: Number((node.policyRatePct / 12 + liveFxChangePct * 0.4).toFixed(2)),
-        change3mPct: Number((node.policyRatePct / 4 + liveFxChangePct * 0.8).toFixed(2)),
+        change1mPct: Number((node.policyRatePct / 12 + liveFxChangePct * 0.35).toFixed(2)),
+        change3mPct: Number((node.policyRatePct / 4 + liveFxChangePct * 0.6).toFixed(2)),
         relativeVolume: 1.0,
-        flowScore: Math.round(clamp(node.assets.find((x) => x.assetClass === 'cash')?.flowScore ?? 20, -80, 85)),
+        flowScore: Math.round(
+          clamp(node.assets.find((x) => x.assetClass === 'cash')?.flowScore ?? 20, -80, 85)
+        ),
       },
       {
         id: 'usd-mmf',
@@ -313,14 +433,14 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
         change1mPct: 0.35,
         change3mPct: 1.06,
         relativeVolume: 1.05,
-        flowScore: Math.round(clamp(22 + (dxyProxy - 101.5) * 4, -60, 80)),
+        flowScore: Math.round(clamp(22 + (dxyIndex - 103.0) * 3.2, -60, 80)),
       },
       {
         id: 'chf-jpy-safe',
         nameTh: 'เงินสดสกุลปลอดภัย (Swiss Franc / Yen)',
         symbol: 'CHF/JPY',
-        change1mPct: Number((((BASELINE_FX_VS_USD.CHF - (fxResult.rates.CHF || 0.88)) / 0.88) * 100).toFixed(2)),
-        change3mPct: 0.8,
+        change1mPct: chf30d,
+        change3mPct: Number((chf30d * 1.8).toFixed(2)),
         relativeVolume: 1.0,
         flowScore: Math.round(clamp(15 - (riskSentimentScore - 55) * 0.6, -50, 75)),
       },
@@ -377,14 +497,14 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
         return {
           ...a,
           change24hPct: eq1d,
-          flowScore: Math.round(clamp(a.flowScore * 0.35 + eq3m * 4.2, -92, 95)),
+          flowScore: Math.round(clamp(a.flowScore * 0.35 + eq3m * 3.8, -92, 95)),
           subSectors,
         };
       }
       return { ...a, subSectors };
     });
 
-    let flowAdj = liveFxChangePct * 4;
+    let flowAdj = clamp(liveFxChangePct * 2.2, -14, 14);
     if (node.id === 'ch') flowAdj += marketResult.goldChange24h * 5;
     if (node.id === 'th') flowAdj += marketResult.goldChange24h * 2.5;
     if (node.id === 'au-ca' || node.id === 'za') flowAdj += marketResult.goldChange24h * 2.4;
@@ -393,21 +513,25 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
     }
 
     if (realCountry?.indexChange3mPct != null) {
-      flowAdj += clamp(realCountry.indexChange3mPct * 1.6, -24, 24);
+      flowAdj += clamp(realCountry.indexChange3mPct * 1.5, -24, 24);
     }
     if (realCountry?.gdpGrowthPct != null) {
-      flowAdj += clamp((realCountry.gdpGrowthPct - 2.3) * 4.0, -14, 18);
+      flowAdj += clamp((realCountry.gdpGrowthPct - 2.3) * 3.8, -14, 18);
     }
 
-    const m2Scale = macroBaseline.globalM2TrillionUsd / 110.4;
+    const nodeM2Usd =
+      node.id === 'global-digital'
+        ? macroBaseline.globalDigitalM2TrillionUsd ??
+          Number((node.m2AmountTrillionUsd * fallbackM2Scale).toFixed(2))
+        : realCountry?.realM2TrillionUsd ??
+          Number((node.m2AmountTrillionUsd * fallbackM2Scale).toFixed(2));
+
     return {
       ...node,
-      m2AmountTrillionUsd:
-        realCountry?.realM2TrillionUsd ??
-        Number((node.m2AmountTrillionUsd * m2Scale).toFixed(2)),
+      m2AmountTrillionUsd: nodeM2Usd,
       m2YoYGrowthPct: realCountry?.realM2YoYPct ?? node.m2YoYGrowthPct,
       fxChangePct: liveFxChangePct,
-      tenYearYieldPct: node.id === 'us' ? macroBaseline.us10yYield : node.tenYearYieldPct,
+      tenYearYieldPct: effective10yYield,
       cyclePhase: realCountry?.autoCyclePhase ?? node.cyclePhase,
       netFlowScore: Math.round(clamp(node.netFlowScore + flowAdj, -95, 95)),
       assets,
@@ -427,6 +551,13 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
     };
   });
 
+  // ปรับสมดุลให้สัดส่วน globalM2SharePct (%) ทุกโหนดตรงกับ m2AmountTrillionUsd ($T) และรวมกันเท่ากับ M2 โลกพอดี 100.0%
+  const {
+    nodes: updatedNodes,
+    totalM2TrillionUsd,
+    weightedYoYPct,
+  } = reconcileNodeM2Shares(rawUpdatedNodes);
+
   const phaseWeights: Record<CountryLiquidityNode['cyclePhase'], number> = {
     recovery: 0,
     expansion: 0,
@@ -442,14 +573,14 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
 
   const compass: GlobalMacroCompass = {
     ...DEFAULT_LIVE_COMPASS,
-    globalM2TrillionUsd: macroBaseline.globalM2TrillionUsd,
-    globalM2YoYPct: macroBaseline.globalM2YoYPct,
+    globalM2TrillionUsd: totalM2TrillionUsd,
+    globalM2YoYPct: weightedYoYPct,
     centralBankBalanceSheetTrend:
       macroBaseline.centralBankBalanceSheetTrend ??
       DEFAULT_LIVE_COMPASS.centralBankBalanceSheetTrend,
     globalCyclePhase: computedGlobalCycle,
     us10yYield: macroBaseline.us10yYield,
-    dxyIndex: dxyProxy,
+    dxyIndex,
     goldPriceUsd: marketResult.goldPrice,
     btcPriceUsd: marketResult.btcPrice,
     usdThbRate,
@@ -462,6 +593,7 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
   const anyLive = fxResult.status === 'online' || marketResult.status === 'online';
 
   const bundle: CachedLiveBundle = {
+    schemaVersion: PIPELINE_SCHEMA_VERSION,
     timestampIso: nowIso,
     snapshotGeneratedAt: macroBaseline.generatedAt,
     compass,
@@ -475,18 +607,18 @@ export async function loadHybridLiquidityData(forceRefresh = false): Promise<Cac
           name: fxResult.sourceName,
           status: fxResult.status,
           latencyMs: fxResult.latencyMs,
-          freshnessLabel: 'FX ราย 15 นาที',
+          freshnessLabel: 'ECB FX & 30d Change',
         },
         {
           name: marketResult.sourceName,
           status: marketResult.status,
           latencyMs: marketResult.latencyMs,
-          freshnessLabel: 'Gold & Crypto Live',
+          freshnessLabel: 'Gold (GC=F) & BTC Live',
         },
         {
-          name: 'World Bank + Global Equity Cache',
+          name: 'FRED + IMF WEO + World Bank Cache',
           status: macroCachedOk ? 'cached' : 'fallback',
-          freshnessLabel: 'GDP/CPI & 14 Indices',
+          freshnessLabel: '14/14 Macro & 10Y Yields',
         },
       ],
     },

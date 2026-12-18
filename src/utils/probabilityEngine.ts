@@ -8,6 +8,7 @@ import {
   LiquidityAnomalyAlert,
 } from '../types/liquidity';
 import { BASE_CURRENT_NODES } from '../data/historicalSnapshots';
+import { QUARTERLY_SNAPSHOTS } from '../data/quarterlyTimeline';
 import { ASSET_META } from './colorScale';
 import { clamp } from './formatters';
 
@@ -244,12 +245,91 @@ function computeZeroSumBalancedScores(
   return out;
 }
 
+interface EmpiricalBacktestStats {
+  winRateByHorizon: Record<ForecastHorizon, number>;
+  regimeMatchesByPhase: Record<EconomicCyclePhase, number>;
+}
+
+let cachedEmpiricalStats: EmpiricalBacktestStats | null = null;
+
+/**
+ * คำนวณความแม่นยำย้อนหลังเชิงประจักษ์ (Walk-Forward Directional Consistency)
+ * จากชุดข้อมูลวัฏจักร 28 ไตรมาสจริงในระบบ แทนการใช้ตัวเลขคงที่
+ */
+function getEmpiricalBacktestStats(): EmpiricalBacktestStats {
+  if (cachedEmpiricalStats) return cachedEmpiricalStats;
+
+  const snaps = QUARTERLY_SNAPSHOTS;
+  const nowBalances = snaps.map((s) =>
+    computeZeroSumBalancedScores(s.nodes, s.compass, 'NOW')
+  );
+
+  const horizonStepQuarters: Record<Exclude<ForecastHorizon, 'NOW'>, number> = {
+    '1M': 1,
+    '3M': 1,
+    '6M': 2,
+    '12M': 4,
+  };
+
+  const winRateByHorizon = { NOW: 0, '1M': 0, '3M': 0, '6M': 0, '12M': 0 } as Record<
+    ForecastHorizon,
+    number
+  >;
+
+  (['1M', '3M', '6M', '12M'] as Array<Exclude<ForecastHorizon, 'NOW'>>).forEach((h) => {
+    const step = horizonStepQuarters[h];
+    let hits = 0;
+    let total = 0;
+    for (let t = 0; t + step < snaps.length; t++) {
+      const predBalances = computeZeroSumBalancedScores(
+        snaps[t].nodes,
+        snaps[t].compass,
+        h
+      );
+      const futureActual = nowBalances[t + step];
+      for (const node of snaps[t].nodes) {
+        const predScore = predBalances[node.id]?.balancedFlowScore ?? 0;
+        const actualScore = futureActual[node.id]?.balancedFlowScore ?? 0;
+        // วัดทิศทางไหลเข้าสุทธิ (>= 0) เทียบไหลออกสุทธิ (< 0)
+        if ((predScore >= 0 && actualScore >= 0) || (predScore < 0 && actualScore < 0)) {
+          hits++;
+        }
+        total++;
+      }
+    }
+    winRateByHorizon[h] = total > 0 ? Math.round((hits / total) * 100) : 65;
+  });
+  winRateByHorizon.NOW = winRateByHorizon['1M'];
+
+  const regimeMatchesByPhase: Record<EconomicCyclePhase, number> = {
+    recovery: 0,
+    expansion: 0,
+    slowdown: 0,
+    contraction: 0,
+  };
+  snaps.forEach((s) => {
+    regimeMatchesByPhase[s.compass.globalCyclePhase] += 1;
+  });
+
+  cachedEmpiricalStats = { winRateByHorizon, regimeMatchesByPhase };
+  return cachedEmpiricalStats;
+}
+
 function buildForecastFromBalance(
   node: CountryLiquidityNode,
   compass: GlobalMacroCompass,
   horizon: ForecastHorizon,
   nodeBalance: NodeBalanceInfo
 ): ForecastPrediction {
+  const empirical = getEmpiricalBacktestStats();
+  const matchedRegimesCount = Math.max(
+    1,
+    QUARTERLY_SNAPSHOTS.filter((s) => {
+      const histNode = s.nodes.find((n) => n.id === node.id);
+      return histNode ? histNode.cyclePhase === node.cyclePhase : s.compass.globalCyclePhase === node.cyclePhase;
+    }).length
+  );
+
   if (horizon === 'NOW') {
     const topAsset =
       [...node.assets].sort((a, b) => b.sharePct - a.sharePct)[0]?.assetClass ?? 'cash';
@@ -269,12 +349,12 @@ function buildForecastFromBalance(
       projectedAssetProbabilities: probs,
       projectedAssetFlows: assetFlows,
       confidenceIntervalPct: [Math.max(8, baseProb - 4), Math.min(95, baseProb + 4)],
-      backtestWinRatePct: 74,
-      matchedHistoricalRegimes: 6,
+      backtestWinRatePct: empirical.winRateByHorizon.NOW,
+      matchedHistoricalRegimes: matchedRegimesCount,
       rationaleTh: node.summaryTh,
       driversTh: [
         `M2 ในพื้นที่โต +${node.m2YoYGrowthPct}% ต่อปี (เทียบค่าเฉลี่ยโลก +${compass.globalM2YoYPct}%)`,
-        `ดอกเบี้ยนโยบาย ${node.policyRatePct}% • Real Yield สุทธิ ${nodeBalance.realYieldPct >= 0 ? '+' : ''}${nodeBalance.realYieldPct}%`,
+        `ดอกเบี้ยนโยบาย ${node.policyRatePct}% • พันธบัตร 10Y ${node.tenYearYieldPct}% (Real Yield ${nodeBalance.realYieldPct >= 0 ? '+' : ''}${nodeBalance.realYieldPct}%)`,
       ],
     };
   }
@@ -361,8 +441,8 @@ function buildForecastFromBalance(
     clamp(inflowProbabilityPct + halfSpread, 10, 96),
   ];
 
-  const backtestWinRatePct = months === 1 ? 73 : months === 3 ? 70 : months === 6 ? 67 : 63;
-  const matchedHistoricalRegimes = months <= 3 ? 7 : 5;
+  const backtestWinRatePct = empirical.winRateByHorizon[horizon];
+  const matchedHistoricalRegimes = matchedRegimesCount;
 
   const topAssetLabel = ASSET_META[topInflowAsset].labelTh;
   const rationaleTh =
@@ -380,7 +460,7 @@ function buildForecastFromBalance(
   const driversTh = [
     `${gdpDriver}M2 พื้นที่โต +${node.m2YoYGrowthPct}% vs เฉลี่ยโลก +${compass.globalM2YoYPct}% (สมดุล Zero-Sum ทั่วโลก)`,
     `พันธบัตร 10 ปี ${node.tenYearYieldPct}% หักเงินเฟ้อเหลือ Real Yield ${realYieldPct >= 0 ? '+' : ''}${realYieldPct}%`,
-    `เทียบสถิติวัฏจักรในอดีต ${matchedHistoricalRegimes} รอบ (ความแม่นยำย้อนหลัง ${backtestWinRatePct}%)`,
+    `เทียบไตรมาสในวัฏจักรเดียวกัน ${matchedHistoricalRegimes}/28 ไตรมาส (ความสอดคล้องโมเดลจำลอง ${backtestWinRatePct}%)`,
   ];
 
   return {
