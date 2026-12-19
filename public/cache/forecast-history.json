@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T16:25:43.414Z",
+  "updatedAt": "2026-12-19T20:49:30.199Z",
   "totalCohortsLogged": 1,
   "evaluatedPredictionsCount": 0,
   "realizedWinRate1MPct": null,
@@ -7,12 +7,12 @@
   "cohorts": [
     {
       "weekKey": "2026-W51",
-      "recordedAt": "2026-12-19T16:25:43.414Z",
+      "recordedAt": "2026-12-19T20:49:30.199Z",
       "globalM2TrillionUsd": 126.79,
       "signals": {
         "us": {
           "predictedDirection": "outflow",
-          "relativeScore": -2.12,
+          "relativeScore": -2.11,
           "indexSymbol": "^GSPC",
           "indexPriceAtForecast": 7301.33
         },
@@ -30,7 +30,7 @@
         },
         "jp": {
           "predictedDirection": "outflow",
-          "relativeScore": -9.96,
+          "relativeScore": -9.97,
           "indexSymbol": "^N225",
           "indexPriceAtForecast": 60482.35
         },
