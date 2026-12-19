@@ -1,22 +1,22 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-18T21:30:37.989Z",
-  "macroSource": "FRED (fred-public-csv) + IMF/WB (14/14) + Yahoo Indices (14/14) + SubSectors (98/98)",
-  "fredSourceMode": "fred-public-csv",
+  "generatedAt": "2026-12-19T03:36:57.960Z",
+  "macroSource": "FRED (fallback) + IMF/WB (14/14) + Yahoo Indices (14/14) + SubSectors (98/98)",
+  "fredSourceMode": "fallback",
   "globalM2TrillionUsd": 126.79,
   "globalM2YoYPct": 6,
   "globalDigitalM2TrillionUsd": 3.25,
   "usM2TrillionUsd": 23.53,
   "usM2YoYPct": 5.89,
   "centralBankBalanceSheetTrend": "neutral",
-  "us10yYield": 4.99,
-  "dxyBaseline": 106.43,
-  "dxyChange1mPct": 2.47,
+  "us10yYield": 4.98,
+  "dxyBaseline": 106.44,
+  "dxyChange1mPct": 2.49,
   "usdThbBaseline": 34.2,
-  "goldBaselineUsd": 3669,
-  "goldChange24hPct": -1.76,
-  "btcBaselineUsd": 45517,
-  "btcChange24hPct": 1.66,
+  "goldBaselineUsd": 3675,
+  "goldChange24hPct": -1.59,
+  "btcBaselineUsd": 46904,
+  "btcChange24hPct": 4.76,
   "snapshotFxRates": {
     "AUD": 1.546,
     "BRL": 5.6756,
@@ -49,35 +49,35 @@
     "ZAR": 17.7201
   },
   "fxRates30dAgo": {
-    "AUD": 1.4856,
-    "BRL": 5.8186,
-    "CAD": 1.4305,
-    "CHF": 0.84272,
-    "CNY": 6.6672,
-    "CZK": 22.234,
-    "DKK": 6.8147,
-    "EUR": 0.91174,
-    "GBP": 0.75939,
-    "HKD": 7.8467,
-    "HUF": 335.89,
-    "IDR": 18254,
-    "ILS": 3.2639,
-    "INR": 93.44,
-    "ISK": 124.91,
-    "JPY": 159.42,
-    "KRW": 1332.33,
-    "MXN": 18.5759,
-    "MYR": 4.116,
-    "NOK": 9.6686,
-    "NZD": 1.819,
-    "PHP": 63.669,
-    "PLN": 4.0224,
-    "RON": 4.8748,
-    "SEK": 10.1596,
-    "SGD": 1.2896,
-    "THB": 33.975,
-    "TRY": 50.438,
-    "ZAR": 17.2226
+    "AUD": 1.49,
+    "BRL": 5.892,
+    "CAD": 1.43,
+    "CHF": 0.84261,
+    "CNY": 6.6667,
+    "CZK": 22.223,
+    "DKK": 6.7997,
+    "EUR": 0.90975,
+    "GBP": 0.76038,
+    "HKD": 7.8456,
+    "HUF": 336.09,
+    "IDR": 18261,
+    "ILS": 3.2887,
+    "INR": 93.3,
+    "ISK": 124.82,
+    "JPY": 159.97,
+    "KRW": 1328.45,
+    "MXN": 18.9183,
+    "MYR": 4.1125,
+    "NOK": 9.6866,
+    "NZD": 1.8095,
+    "PHP": 63.695,
+    "PLN": 4.0184,
+    "RON": 4.8647,
+    "SEK": 10.141,
+    "SGD": 1.2897,
+    "THB": 33.905,
+    "TRY": 50.468,
+    "ZAR": 17.2806
   },
   "countries": {
     "us": {
@@ -87,8 +87,8 @@
       "gdpYear": "2026",
       "inflationPct": 3.6,
       "inflationYear": "2026",
-      "tenYearYieldPct": 4.99,
-      "fxChange30dPct": 2.47,
+      "tenYearYieldPct": 4.98,
+      "fxChange30dPct": 2.49,
       "indexName": "S&P 500",
       "indexSymbol": "^GSPC",
       "indexPrice": 7301.33,
@@ -106,12 +106,12 @@
       "inflationPct": 1,
       "inflationYear": "2026",
       "tenYearYieldPct": 1.95,
-      "fxChange30dPct": -0.55,
+      "fxChange30dPct": -0.56,
       "indexName": "Shanghai / China",
       "indexSymbol": "000001.SS",
-      "indexPrice": 3616.04,
-      "indexChange1dPct": -0.17,
-      "indexChange3mPct": -7.56,
+      "indexPrice": 3619.74,
+      "indexChange1dPct": 0.1,
+      "indexChange3mPct": -7.47,
       "autoCyclePhase": "recovery",
       "realM2TrillionUsd": 46.76,
       "realM2YoYPct": 7.1
@@ -124,7 +124,7 @@
       "inflationPct": 3.1,
       "inflationYear": "2026",
       "tenYearYieldPct": 3.22,
-      "fxChange30dPct": -2.47,
+      "fxChange30dPct": -2.69,
       "indexName": "Euro Stoxx 50",
       "indexSymbol": "^STOXX50E",
       "indexPrice": 6120.59,
@@ -142,13 +142,13 @@
       "inflationPct": 2,
       "inflationYear": "2026",
       "tenYearYieldPct": 2.64,
-      "fxChange30dPct": -1.3,
+      "fxChange30dPct": -0.96,
       "indexName": "Nikkei 225",
       "indexSymbol": "^N225",
-      "indexPrice": 59765.96,
-      "indexChange1dPct": 2.99,
-      "indexChange3mPct": -8.08,
-      "autoCyclePhase": "contraction",
+      "indexPrice": 60482.35,
+      "indexChange1dPct": 1.2,
+      "indexChange3mPct": -6.98,
+      "autoCyclePhase": "slowdown",
       "realM2TrillionUsd": 7.83,
       "realM2YoYPct": 1.8
     },
@@ -160,10 +160,10 @@
       "inflationPct": 3.3,
       "inflationYear": "2026",
       "tenYearYieldPct": 5.2,
-      "fxChange30dPct": -2.91,
+      "fxChange30dPct": -2.77,
       "indexName": "FTSE 100",
       "indexSymbol": "^FTSE",
-      "indexPrice": 10684.84,
+      "indexPrice": 10684.8,
       "indexChange1dPct": 0.84,
       "indexChange3mPct": 0.24,
       "autoCyclePhase": "slowdown",
@@ -177,13 +177,13 @@
       "gdpYear": "2026",
       "inflationPct": 2.42,
       "inflationYear": "2026",
-      "tenYearYieldPct": 3,
-      "fxChange30dPct": -0.57,
+      "tenYearYieldPct": 2.7,
+      "fxChange30dPct": -0.75,
       "indexName": "KOSPI (60%) + TAIEX (40%)",
       "indexSymbol": "^KS11+^TWII",
-      "indexPrice": 5153.66,
-      "indexChange1dPct": 2.88,
-      "indexChange3mPct": -22.71,
+      "indexPrice": 5150.48,
+      "indexChange1dPct": 0.14,
+      "indexChange3mPct": -22.59,
       "autoCyclePhase": "recovery",
       "realM2TrillionUsd": 5.04,
       "realM2YoYPct": 6.2,
@@ -197,7 +197,7 @@
       "inflationPct": 0.7,
       "inflationYear": "2026",
       "tenYearYieldPct": 0.58,
-      "fxChange30dPct": -3.02,
+      "fxChange30dPct": -3.03,
       "indexName": "SMI Swiss",
       "indexSymbol": "^SSMI",
       "indexPrice": 14810.32,
@@ -215,12 +215,12 @@
       "inflationPct": 5,
       "inflationYear": "2026",
       "tenYearYieldPct": 6.78,
-      "fxChange30dPct": 1.21,
+      "fxChange30dPct": 1.06,
       "indexName": "Nifty 50",
       "indexSymbol": "^NSEI",
-      "indexPrice": 25660.25,
-      "indexChange1dPct": -0.03,
-      "indexChange3mPct": 9.91,
+      "indexPrice": 25728.55,
+      "indexChange1dPct": 0.27,
+      "indexChange3mPct": 10.2,
       "autoCyclePhase": "slowdown",
       "realM2TrillionUsd": 3.74,
       "realM2YoYPct": 10.6
@@ -232,12 +232,12 @@
       "gdpYear": "2026",
       "inflationPct": 3.37,
       "inflationYear": "2026",
-      "tenYearYieldPct": 4.38,
-      "fxChange30dPct": -2.56,
+      "tenYearYieldPct": 4.02,
+      "fxChange30dPct": -2.42,
       "indexName": "ASX 200 (52%) + TSX (48%)",
       "indexSymbol": "^AXJO+^GSPTSE",
       "indexPrice": 8788.3,
-      "indexChange1dPct": 0.73,
+      "indexChange1dPct": 0.35,
       "indexChange3mPct": -1.04,
       "autoCyclePhase": "slowdown",
       "realM2TrillionUsd": 3.87,
@@ -252,7 +252,7 @@
       "inflationPct": 2.1,
       "inflationYear": "2026",
       "tenYearYieldPct": 2.42,
-      "fxChange30dPct": -0.66,
+      "fxChange30dPct": -0.87,
       "indexName": "SET / MSCI Thailand",
       "indexSymbol": "THD",
       "indexPrice": 64.18,
@@ -270,12 +270,12 @@
       "inflationPct": 2.75,
       "inflationYear": "2026",
       "tenYearYieldPct": 4.56,
-      "fxChange30dPct": -0.93,
+      "fxChange30dPct": -0.9,
       "indexName": "STI SG & ASEAN Basket",
       "indexSymbol": "^STI+^JKSE",
-      "indexPrice": 4687.85,
-      "indexChange1dPct": -0.91,
-      "indexChange3mPct": -19.06,
+      "indexPrice": 4705.43,
+      "indexChange1dPct": 1.37,
+      "indexChange3mPct": -17.98,
       "autoCyclePhase": "recovery",
       "realM2TrillionUsd": 3.17,
       "realM2YoYPct": 4.8,
@@ -307,10 +307,10 @@
       "inflationPct": 4.4,
       "inflationYear": "2026",
       "tenYearYieldPct": 12.1,
-      "fxChange30dPct": 2.46,
+      "fxChange30dPct": 3.67,
       "indexName": "Ibovespa Brazil / LatAm",
       "indexSymbol": "^BVSP",
-      "indexPrice": 165061.41,
+      "indexPrice": 165061,
       "indexChange1dPct": 0.02,
       "indexChange3mPct": -10.89,
       "autoCyclePhase": "recovery",
@@ -325,7 +325,7 @@
       "inflationPct": 4.4,
       "inflationYear": "2026",
       "tenYearYieldPct": 8.76,
-      "fxChange30dPct": -2.89,
+      "fxChange30dPct": -2.54,
       "indexName": "FTSE/JSE South Africa",
       "indexSymbol": "^J203.JO",
       "indexPrice": 108239.9,
@@ -391,7 +391,7 @@
           "currency": "USD",
           "change1mPct": -0.8,
           "change3mPct": -3.36,
-          "relativeVolume": 0.83,
+          "relativeVolume": 0.84,
           "flowScore": -5
         }
       ],
@@ -415,7 +415,7 @@
           "currency": "USD",
           "change1mPct": 3.01,
           "change3mPct": -18.38,
-          "relativeVolume": 0.93,
+          "relativeVolume": 0.94,
           "flowScore": -14
         },
         {
@@ -483,7 +483,7 @@
           "currency": "USD",
           "change1mPct": -0.24,
           "change3mPct": 2.63,
-          "relativeVolume": 0.99,
+          "relativeVolume": 1.02,
           "flowScore": 2
         },
         {
@@ -494,7 +494,7 @@
           "currency": "USD",
           "change1mPct": 2.91,
           "change3mPct": -5.12,
-          "relativeVolume": 1.51,
+          "relativeVolume": 1.56,
           "flowScore": 1
         },
         {
@@ -505,7 +505,7 @@
           "currency": "USD",
           "change1mPct": -3.06,
           "change3mPct": -7.23,
-          "relativeVolume": 1.35,
+          "relativeVolume": 1.39,
           "flowScore": -18
         }
       ],
@@ -514,67 +514,67 @@
           "id": "eth",
           "nameTh": "Ethereum (Smart Contract & DeFi)",
           "symbol": "ETH-USD",
-          "price": 1496.35,
+          "price": 1557.29,
           "currency": "USD",
-          "change1mPct": -9.92,
-          "change3mPct": -42.7,
-          "relativeVolume": 0.85,
-          "flowScore": -67
+          "change1mPct": -6.25,
+          "change3mPct": -40.83,
+          "relativeVolume": 0.87,
+          "flowScore": -58
         },
         {
           "id": "link",
           "nameTh": "Chainlink (Oracle & RWA Tokenization)",
           "symbol": "LINK-USD",
-          "price": 7.68,
+          "price": 8.02,
           "currency": "USD",
-          "change1mPct": -17.87,
-          "change3mPct": -37.16,
-          "relativeVolume": 0.64,
-          "flowScore": -69
-        },
-        {
-          "id": "bnb",
-          "nameTh": "BNB Chain Ecosystem",
-          "symbol": "BNB-USD",
-          "price": 441.62,
-          "currency": "USD",
-          "change1mPct": -20.31,
-          "change3mPct": -41.97,
-          "relativeVolume": 0.61,
-          "flowScore": -76
+          "change1mPct": -14.28,
+          "change3mPct": -35.47,
+          "relativeVolume": 0.65,
+          "flowScore": -61
         },
         {
           "id": "xrp",
           "nameTh": "XRP (เครือข่ายโอนเงินข้ามพรมแดน)",
           "symbol": "XRP-USD",
-          "price": 0.77,
+          "price": 0.79,
           "currency": "USD",
-          "change1mPct": -19.27,
-          "change3mPct": -45.19,
-          "relativeVolume": 0.59,
-          "flowScore": -76
+          "change1mPct": -16.73,
+          "change3mPct": -44.03,
+          "relativeVolume": 0.61,
+          "flowScore": -71
+        },
+        {
+          "id": "bnb",
+          "nameTh": "BNB Chain Ecosystem",
+          "symbol": "BNB-USD",
+          "price": 451.01,
+          "currency": "USD",
+          "change1mPct": -18.62,
+          "change3mPct": -40.82,
+          "relativeVolume": 0.63,
+          "flowScore": -73
         },
         {
           "id": "sol",
           "nameTh": "Solana (High-Speed Layer 1)",
           "symbol": "SOL-USD",
-          "price": 57.19,
+          "price": 59.46,
           "currency": "USD",
-          "change1mPct": -20.1,
-          "change3mPct": -49.21,
-          "relativeVolume": 0.77,
-          "flowScore": -91
+          "change1mPct": -16.93,
+          "change3mPct": -46.44,
+          "relativeVolume": 0.81,
+          "flowScore": -84
         },
         {
           "id": "btc",
           "nameTh": "Bitcoin (ทองคำดิจิทัล & Spot ETF)",
           "symbol": "BTC-USD",
-          "price": 45520.37,
+          "price": 46903.64,
           "currency": "USD",
-          "change1mPct": -23.96,
-          "change3mPct": -43.73,
-          "relativeVolume": 0.89,
-          "flowScore": -95
+          "change1mPct": -21.65,
+          "change3mPct": -42.26,
+          "relativeVolume": 0.9,
+          "flowScore": -94
         }
       ]
     },
@@ -583,12 +583,12 @@
         "id": "th-prop-dev",
         "nameTh": "กลุ่มพัฒนาอสังหาฯ ที่อยู่อาศัยไทย (AP/LH)",
         "symbol": "AP.BK",
-        "price": 8.34,
+        "price": 8.44,
         "currency": "THB",
-        "change1mPct": 4.25,
-        "change3mPct": 4.25,
-        "relativeVolume": 0.76,
-        "flowScore": 13
+        "change1mPct": 4.46,
+        "change3mPct": 5.5,
+        "relativeVolume": 0.66,
+        "flowScore": 14
       },
       {
         "id": "th-retail-reit",
@@ -596,10 +596,10 @@
         "symbol": "CPNREIT.BK",
         "price": 13.05,
         "currency": "THB",
-        "change1mPct": -0.38,
+        "change1mPct": -1.14,
         "change3mPct": -1.14,
-        "relativeVolume": 1.08,
-        "flowScore": -2
+        "relativeVolume": 1.1,
+        "flowScore": -4
       },
       {
         "id": "th-ind-reit",
@@ -607,10 +607,10 @@
         "symbol": "WHART.BK",
         "price": 10.6,
         "currency": "THB",
-        "change1mPct": -2.75,
+        "change1mPct": -2.3,
         "change3mPct": -5.36,
-        "relativeVolume": 1.05,
-        "flowScore": -13
+        "relativeVolume": 1.13,
+        "flowScore": -12
       },
       {
         "id": "datacenter-reit",
@@ -620,19 +620,19 @@
         "currency": "USD",
         "change1mPct": -3.06,
         "change3mPct": -7.23,
-        "relativeVolume": 1.35,
+        "relativeVolume": 1.39,
         "flowScore": -18
       },
       {
         "id": "th-ind-estate",
         "nameTh": "กลุ่มนิคมอุตสาหกรรมรับย้ายฐาน (WHA)",
         "symbol": "WHA.BK",
-        "price": 4.36,
+        "price": 4.38,
         "currency": "THB",
-        "change1mPct": -12.1,
-        "change3mPct": -8.4,
+        "change1mPct": -11.69,
+        "change3mPct": -7.98,
         "relativeVolume": 0.5,
-        "flowScore": -27
+        "flowScore": -26
       }
     ],
     "countryEquities": {
@@ -641,12 +641,12 @@
           "id": "th-comm",
           "nameTh": "ค้าปลีก & บริโภคในประเทศ (Commerce)",
           "symbol": "CPALL.BK",
-          "price": 50.75,
+          "price": 50.5,
           "currency": "THB",
-          "change1mPct": 2.53,
-          "change3mPct": 12.78,
+          "change1mPct": 1.41,
+          "change3mPct": 12.22,
           "relativeVolume": 0.5,
-          "flowScore": 15
+          "flowScore": 13
         },
         {
           "id": "th-health",
@@ -654,21 +654,32 @@
           "symbol": "BDMS.BK",
           "price": 20.55,
           "currency": "THB",
-          "change1mPct": 2.24,
+          "change1mPct": 0.49,
           "change3mPct": 3.27,
-          "relativeVolume": 0.85,
-          "flowScore": 8
+          "relativeVolume": 0.94,
+          "flowScore": 5
+        },
+        {
+          "id": "th-power",
+          "nameTh": "โรงไฟฟ้า & โครงสร้างพื้นฐานดิจิทัล",
+          "symbol": "GULF.BK",
+          "price": 59.5,
+          "currency": "THB",
+          "change1mPct": -4.8,
+          "change3mPct": -2.86,
+          "relativeVolume": 0.56,
+          "flowScore": -11
         },
         {
           "id": "th-ict",
           "nameTh": "สื่อสาร & โครงข่าย Data Center (ICT)",
           "symbol": "ADVANC.BK",
-          "price": 331,
+          "price": 330,
           "currency": "THB",
-          "change1mPct": -3.22,
-          "change3mPct": -3.78,
-          "relativeVolume": 0.82,
-          "flowScore": -11
+          "change1mPct": -4.35,
+          "change3mPct": -4.07,
+          "relativeVolume": 0.86,
+          "flowScore": -14
         },
         {
           "id": "th-bank",
@@ -676,10 +687,10 @@
           "symbol": "KBANK.BK",
           "price": 243,
           "currency": "THB",
-          "change1mPct": -4.33,
+          "change1mPct": -5.45,
           "change3mPct": -3.95,
-          "relativeVolume": 0.67,
-          "flowScore": -12
+          "relativeVolume": 0.69,
+          "flowScore": -14
         },
         {
           "id": "th-energy",
@@ -687,32 +698,21 @@
           "symbol": "PTTEP.BK",
           "price": 139,
           "currency": "THB",
-          "change1mPct": -3.81,
+          "change1mPct": -4.14,
           "change3mPct": -7.33,
-          "relativeVolume": 0.55,
-          "flowScore": -13
-        },
-        {
-          "id": "th-power",
-          "nameTh": "โรงไฟฟ้า & โครงสร้างพื้นฐานดิจิทัล",
-          "symbol": "GULF.BK",
-          "price": 58.5,
-          "currency": "THB",
-          "change1mPct": -6.4,
-          "change3mPct": -4.49,
-          "relativeVolume": 0.57,
+          "relativeVolume": 0.65,
           "flowScore": -15
         },
         {
           "id": "th-elec",
           "nameTh": "ชิ้นส่วนอิเล็กทรอนิกส์ส่งออก (Electronics)",
           "symbol": "DELTA.BK",
-          "price": 177,
+          "price": 173.5,
           "currency": "THB",
-          "change1mPct": -6.84,
-          "change3mPct": -26.56,
-          "relativeVolume": 0.83,
-          "flowScore": -43
+          "change1mPct": -6.47,
+          "change3mPct": -28.01,
+          "relativeVolume": 0.85,
+          "flowScore": -44
         },
         {
           "id": "th-tour",
@@ -720,10 +720,10 @@
           "symbol": "AOT.BK",
           "price": 53.75,
           "currency": "THB",
-          "change1mPct": -12.96,
+          "change1mPct": -13.31,
           "change3mPct": -12.24,
-          "relativeVolume": 1.15,
-          "flowScore": -47
+          "relativeVolume": 1.03,
+          "flowScore": -45
         }
       ],
       "us": [
@@ -735,7 +735,7 @@
           "currency": "USD",
           "change1mPct": 7.97,
           "change3mPct": -0.66,
-          "relativeVolume": 0.91,
+          "relativeVolume": 0.92,
           "flowScore": 17
         },
         {
@@ -757,7 +757,7 @@
           "currency": "USD",
           "change1mPct": -1.73,
           "change3mPct": 5.34,
-          "relativeVolume": 1.21,
+          "relativeVolume": 1.23,
           "flowScore": 2
         },
         {
@@ -768,7 +768,7 @@
           "currency": "USD",
           "change1mPct": 0.8,
           "change3mPct": -2.35,
-          "relativeVolume": 1.12,
+          "relativeVolume": 1.14,
           "flowScore": -1
         },
         {
@@ -779,7 +779,7 @@
           "currency": "USD",
           "change1mPct": 2.72,
           "change3mPct": -13.64,
-          "relativeVolume": 1.06,
+          "relativeVolume": 1.11,
           "flowScore": -10
         },
         {
@@ -790,7 +790,7 @@
           "currency": "USD",
           "change1mPct": -2.68,
           "change3mPct": -1.77,
-          "relativeVolume": 1.41,
+          "relativeVolume": 1.42,
           "flowScore": -10
         },
         {
@@ -801,7 +801,7 @@
           "currency": "USD",
           "change1mPct": -2.02,
           "change3mPct": -3.86,
-          "relativeVolume": 1.14,
+          "relativeVolume": 1.15,
           "flowScore": -10
         },
         {
@@ -869,7 +869,7 @@
           "currency": "USD",
           "change1mPct": -5.53,
           "change3mPct": -12.35,
-          "relativeVolume": 1.11,
+          "relativeVolume": 1.12,
           "flowScore": -28
         }
       ],
@@ -950,7 +950,7 @@
           "currency": "USD",
           "change1mPct": 2.81,
           "change3mPct": -16.18,
-          "relativeVolume": 1.01,
+          "relativeVolume": 1.02,
           "flowScore": -12
         },
         {
@@ -996,8 +996,8 @@
           "currency": "USD",
           "change1mPct": 9.23,
           "change3mPct": 21.1,
-          "relativeVolume": 0.85,
-          "flowScore": 42
+          "relativeVolume": 0.86,
+          "flowScore": 43
         },
         {
           "id": "in-cons",
@@ -1075,7 +1075,7 @@
           "currency": "USD",
           "change1mPct": -13.38,
           "change3mPct": -6.53,
-          "relativeVolume": 0.78,
+          "relativeVolume": 0.79,
           "flowScore": -34
         },
         {
@@ -1093,12 +1093,12 @@
           "id": "sg-bank",
           "nameTh": "กลุ่มธนาคาร & บริหารความมั่งคั่งสิงคโปร์ (DBS)",
           "symbol": "D05.SI",
-          "price": 59.56,
+          "price": 59.3,
           "currency": "SGD",
-          "change1mPct": -11.02,
-          "change3mPct": -22.51,
-          "relativeVolume": 1.36,
-          "flowScore": -59
+          "change1mPct": -11.94,
+          "change3mPct": -22.85,
+          "relativeVolume": 1.34,
+          "flowScore": -61
         }
       ],
       "uk": [
@@ -1143,7 +1143,7 @@
           "currency": "USD",
           "change1mPct": 1.04,
           "change3mPct": -20.97,
-          "relativeVolume": 1.06,
+          "relativeVolume": 1.07,
           "flowScore": -22
         },
         {
@@ -1154,7 +1154,7 @@
           "currency": "USD",
           "change1mPct": -10.24,
           "change3mPct": -26.37,
-          "relativeVolume": 1.48,
+          "relativeVolume": 1.49,
           "flowScore": -64
         }
       ],
@@ -1246,7 +1246,7 @@
           "currency": "USD",
           "change1mPct": -2.02,
           "change3mPct": -3.86,
-          "relativeVolume": 1.14,
+          "relativeVolume": 1.15,
           "flowScore": -10
         },
         {
@@ -1325,7 +1325,7 @@
           "currency": "USD",
           "change1mPct": -3.78,
           "change3mPct": -31.73,
-          "relativeVolume": 0.85,
+          "relativeVolume": 0.86,
           "flowScore": -42
         }
       ],
@@ -1395,7 +1395,7 @@
           "currency": "USD",
           "change1mPct": 5.25,
           "change3mPct": -14.02,
-          "relativeVolume": 1.02,
+          "relativeVolume": 1.03,
           "flowScore": -4
         },
         {
@@ -1417,7 +1417,7 @@
           "currency": "USD",
           "change1mPct": -2.42,
           "change3mPct": -7.97,
-          "relativeVolume": 1.49,
+          "relativeVolume": 1.5,
           "flowScore": -18
         },
         {
@@ -1428,7 +1428,7 @@
           "currency": "USD",
           "change1mPct": -5.96,
           "change3mPct": -13.29,
-          "relativeVolume": 0.86,
+          "relativeVolume": 0.88,
           "flowScore": -27
         },
         {
