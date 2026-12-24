@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T01:05:30.457Z",
+  "updatedAt": "2026-12-24T09:45:38.216Z",
   "totalCohortsLogged": 2,
   "evaluatedPredictionsCount": 0,
   "realizedWinRate1MPct": null,
@@ -98,92 +98,92 @@
     },
     {
       "weekKey": "2026-W52",
-      "recordedAt": "2026-12-24T01:05:30.457Z",
+      "recordedAt": "2026-12-24T09:45:38.216Z",
       "globalM2TrillionUsd": 126.87,
       "signals": {
         "us": {
           "predictedDirection": "outflow",
-          "relativeScore": -0.9,
+          "relativeScore": -1.44,
           "indexSymbol": "^GSPC",
           "indexPriceAtForecast": 7378.44
         },
         "cn": {
           "predictedDirection": "inflow",
-          "relativeScore": 2.14,
+          "relativeScore": 2.18,
           "indexSymbol": "000001.SS",
-          "indexPriceAtForecast": 3603.06
+          "indexPriceAtForecast": 3583.72
         },
         "eu": {
           "predictedDirection": "outflow",
-          "relativeScore": -5.44,
+          "relativeScore": -5.01,
           "indexSymbol": "^STOXX50E",
-          "indexPriceAtForecast": 6173.03
+          "indexPriceAtForecast": 6241.5
         },
         "jp": {
           "predictedDirection": "outflow",
-          "relativeScore": -10.96,
+          "relativeScore": -11.37,
           "indexSymbol": "^N225",
-          "indexPriceAtForecast": 60512.04
+          "indexPriceAtForecast": 60615.39
         },
         "uk": {
           "predictedDirection": "inflow",
-          "relativeScore": 1.09,
+          "relativeScore": 1.98,
           "indexSymbol": "^FTSE",
-          "indexPriceAtForecast": 10802.3
+          "indexPriceAtForecast": 10946.54
         },
         "kr-tw": {
           "predictedDirection": "outflow",
-          "relativeScore": -4.53,
+          "relativeScore": -5.65,
           "indexSymbol": "^KS11+^TWII",
-          "indexPriceAtForecast": 5260.12
+          "indexPriceAtForecast": 5246.43
         },
         "ch": {
           "predictedDirection": "inflow",
-          "relativeScore": 5.26,
+          "relativeScore": 5.76,
           "indexSymbol": "^SSMI",
-          "indexPriceAtForecast": 14931.54
+          "indexPriceAtForecast": 15090.84
         },
         "in": {
           "predictedDirection": "inflow",
-          "relativeScore": 27.75,
+          "relativeScore": 28.09,
           "indexSymbol": "^NSEI",
-          "indexPriceAtForecast": 25465.2
+          "indexPriceAtForecast": 25272.6
         },
         "au-ca": {
           "predictedDirection": "inflow",
-          "relativeScore": 0.59,
+          "relativeScore": 0.07,
           "indexSymbol": "^AXJO+^GSPTSE",
-          "indexPriceAtForecast": 9023.4
+          "indexPriceAtForecast": 9026.9
         },
         "th": {
           "predictedDirection": "outflow",
-          "relativeScore": -10.11,
+          "relativeScore": -10.57,
           "indexSymbol": "THD",
-          "indexPriceAtForecast": 64.97
+          "indexPriceAtForecast": 65.03
         },
         "asean": {
           "predictedDirection": "outflow",
-          "relativeScore": -2.18,
+          "relativeScore": -2.34,
           "indexSymbol": "^STI+^JKSE",
-          "indexPriceAtForecast": 4784.02
+          "indexPriceAtForecast": 4825.7
         },
         "me": {
           "predictedDirection": "outflow",
-          "relativeScore": -9.68,
+          "relativeScore": -9.85,
           "indexSymbol": "UAE",
-          "indexPriceAtForecast": 22.85
+          "indexPriceAtForecast": 22.93
         },
         "latam": {
           "predictedDirection": "inflow",
-          "relativeScore": 4.74,
+          "relativeScore": 4.21,
           "indexSymbol": "^BVSP",
-          "indexPriceAtForecast": 166987.44
+          "indexPriceAtForecast": 166987
         },
         "za": {
           "predictedDirection": "inflow",
-          "relativeScore": 2.24,
+          "relativeScore": 3.96,
           "indexSymbol": "^J203.JO",
-          "indexPriceAtForecast": 109810.7
+          "indexPriceAtForecast": 111865.94
         }
       }
     }
