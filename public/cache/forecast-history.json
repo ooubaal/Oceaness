@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:26:04.740Z",
+  "updatedAt": "2026-12-29T21:41:52.164Z",
   "totalCohortsLogged": 3,
   "evaluatedPredictionsCount": 0,
   "realizedWinRate1MPct": null,
@@ -189,92 +189,92 @@
     },
     {
       "weekKey": "2026-W53",
-      "recordedAt": "2026-12-29T14:26:04.740Z",
-      "globalM2TrillionUsd": 126.93,
+      "recordedAt": "2026-12-29T21:41:52.164Z",
+      "globalM2TrillionUsd": 126.98,
       "signals": {
         "us": {
           "predictedDirection": "outflow",
-          "relativeScore": -1.43,
+          "relativeScore": -1.61,
           "indexSymbol": "^GSPC",
-          "indexPriceAtForecast": 7418.97
+          "indexPriceAtForecast": 7393.4
         },
         "cn": {
           "predictedDirection": "inflow",
-          "relativeScore": 2.04,
+          "relativeScore": 1.74,
           "indexSymbol": "000001.SS",
-          "indexPriceAtForecast": 3562.5
+          "indexPriceAtForecast": 3553.67
         },
         "eu": {
           "predictedDirection": "outflow",
-          "relativeScore": -5.44,
+          "relativeScore": -5.48,
           "indexSymbol": "^STOXX50E",
-          "indexPriceAtForecast": 6292.81
+          "indexPriceAtForecast": 6296.88
         },
         "jp": {
           "predictedDirection": "outflow",
-          "relativeScore": -12.02,
+          "relativeScore": -13.22,
           "indexSymbol": "^N225",
-          "indexPriceAtForecast": 60755.81
+          "indexPriceAtForecast": 59947.27
         },
         "uk": {
           "predictedDirection": "inflow",
-          "relativeScore": 1.4,
+          "relativeScore": 1.37,
           "indexSymbol": "^FTSE",
-          "indexPriceAtForecast": 10937.44
+          "indexPriceAtForecast": 10945.47
         },
         "kr-tw": {
           "predictedDirection": "outflow",
-          "relativeScore": -5.7,
+          "relativeScore": -7.25,
           "indexSymbol": "^KS11+^TWII",
-          "indexPriceAtForecast": 5238.44
+          "indexPriceAtForecast": 5139.09
         },
         "ch": {
           "predictedDirection": "inflow",
-          "relativeScore": 4.98,
+          "relativeScore": 4.95,
           "indexSymbol": "^SSMI",
-          "indexPriceAtForecast": 15097.02
+          "indexPriceAtForecast": 15106.6
         },
         "in": {
           "predictedDirection": "inflow",
-          "relativeScore": 28.72,
+          "relativeScore": 29.08,
           "indexSymbol": "^NSEI",
-          "indexPriceAtForecast": 25274.85
+          "indexPriceAtForecast": 25390.65
         },
         "au-ca": {
           "predictedDirection": "outflow",
-          "relativeScore": -0.3,
+          "relativeScore": -0.01,
           "indexSymbol": "^AXJO+^GSPTSE",
           "indexPriceAtForecast": 9078
         },
         "th": {
           "predictedDirection": "outflow",
-          "relativeScore": -9.78,
+          "relativeScore": -6.75,
           "indexSymbol": "THD",
-          "indexPriceAtForecast": 65.43
+          "indexPriceAtForecast": 66.23
         },
         "asean": {
           "predictedDirection": "outflow",
-          "relativeScore": -1.99,
+          "relativeScore": -2.27,
           "indexSymbol": "^STI+^JKSE",
-          "indexPriceAtForecast": 4889.53
+          "indexPriceAtForecast": 4827.81
         },
         "me": {
           "predictedDirection": "outflow",
-          "relativeScore": -8.97,
+          "relativeScore": -8.7,
           "indexSymbol": "UAE",
-          "indexPriceAtForecast": 23.32
+          "indexPriceAtForecast": 23.27
         },
         "latam": {
           "predictedDirection": "inflow",
-          "relativeScore": 4.74,
+          "relativeScore": 4.7,
           "indexSymbol": "^BVSP",
-          "indexPriceAtForecast": 168112.02
+          "indexPriceAtForecast": 168224.94
         },
         "za": {
           "predictedDirection": "inflow",
-          "relativeScore": 3.75,
+          "relativeScore": 3.44,
           "indexSymbol": "^J203.JO",
-          "indexPriceAtForecast": 111292.91
+          "indexPriceAtForecast": 111025.27
         }
       }
     }
