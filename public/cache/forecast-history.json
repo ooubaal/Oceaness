@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T05:00:20.711Z",
+  "updatedAt": "2027-01-01T14:24:29.294Z",
   "totalCohortsLogged": 3,
   "evaluatedPredictionsCount": 0,
   "realizedWinRate1MPct": null,
@@ -189,7 +189,7 @@
     },
     {
       "weekKey": "2026-W53",
-      "recordedAt": "2027-01-01T05:00:20.711Z",
+      "recordedAt": "2027-01-01T14:24:29.294Z",
       "globalM2TrillionUsd": 126.83,
       "signals": {
         "us": {
@@ -238,7 +238,7 @@
           "predictedDirection": "inflow",
           "relativeScore": 28.47,
           "indexSymbol": "^NSEI",
-          "indexPriceAtForecast": 25276.75
+          "indexPriceAtForecast": 25275.5
         },
         "au-ca": {
           "predictedDirection": "outflow",
