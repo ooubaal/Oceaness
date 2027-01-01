@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T14:24:29.294Z",
+  "updatedAt": "2027-01-01T21:33:32.894Z",
   "totalCohortsLogged": 3,
   "evaluatedPredictionsCount": 0,
   "realizedWinRate1MPct": null,
@@ -189,18 +189,18 @@
     },
     {
       "weekKey": "2026-W53",
-      "recordedAt": "2027-01-01T14:24:29.294Z",
+      "recordedAt": "2027-01-01T21:33:32.894Z",
       "globalM2TrillionUsd": 126.83,
       "signals": {
         "us": {
           "predictedDirection": "outflow",
-          "relativeScore": -4.36,
+          "relativeScore": -4.37,
           "indexSymbol": "^GSPC",
           "indexPriceAtForecast": 7265.61
         },
         "cn": {
           "predictedDirection": "outflow",
-          "relativeScore": -2.2,
+          "relativeScore": -2.21,
           "indexSymbol": "000001.SS",
           "indexPriceAtForecast": 3610.97
         },
@@ -218,61 +218,61 @@
         },
         "uk": {
           "predictedDirection": "outflow",
-          "relativeScore": -0.24,
+          "relativeScore": -0.25,
           "indexSymbol": "^FTSE",
           "indexPriceAtForecast": 10960.3
         },
         "kr-tw": {
           "predictedDirection": "outflow",
-          "relativeScore": -18.19,
+          "relativeScore": -18.2,
           "indexSymbol": "^KS11+^TWII",
           "indexPriceAtForecast": 5177.8
         },
         "ch": {
           "predictedDirection": "inflow",
-          "relativeScore": 0.33,
+          "relativeScore": 0.32,
           "indexSymbol": "^SSMI",
           "indexPriceAtForecast": 15105.53
         },
         "in": {
           "predictedDirection": "inflow",
-          "relativeScore": 28.47,
+          "relativeScore": 28.6,
           "indexSymbol": "^NSEI",
-          "indexPriceAtForecast": 25275.5
+          "indexPriceAtForecast": 25309.9
         },
         "au-ca": {
           "predictedDirection": "outflow",
-          "relativeScore": -2.06,
+          "relativeScore": -2.07,
           "indexSymbol": "^AXJO+^GSPTSE",
           "indexPriceAtForecast": 8994.5
         },
         "th": {
           "predictedDirection": "outflow",
-          "relativeScore": -9.77,
+          "relativeScore": -9.78,
           "indexSymbol": "THD",
           "indexPriceAtForecast": 65.47
         },
         "asean": {
           "predictedDirection": "outflow",
-          "relativeScore": -7.55,
+          "relativeScore": -7.56,
           "indexSymbol": "^STI+^JKSE",
           "indexPriceAtForecast": 4846.56
         },
         "me": {
           "predictedDirection": "inflow",
-          "relativeScore": 34.77,
+          "relativeScore": 34.76,
           "indexSymbol": "UAE",
           "indexPriceAtForecast": 23.37
         },
         "latam": {
           "predictedDirection": "inflow",
-          "relativeScore": 0.47,
+          "relativeScore": 0.46,
           "indexSymbol": "^BVSP",
           "indexPriceAtForecast": 168104
         },
         "za": {
           "predictedDirection": "inflow",
-          "relativeScore": 3.61,
+          "relativeScore": 3.6,
           "indexSymbol": "^J203.JO",
           "indexPriceAtForecast": 111013.6
         }
