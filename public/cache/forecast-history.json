@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T04:35:48.481Z",
+  "updatedAt": "2027-01-02T12:55:36.585Z",
   "totalCohortsLogged": 3,
   "evaluatedPredictionsCount": 0,
   "realizedWinRate1MPct": null,
@@ -189,7 +189,7 @@
     },
     {
       "weekKey": "2026-W53",
-      "recordedAt": "2027-01-02T04:35:48.481Z",
+      "recordedAt": "2027-01-02T12:55:36.585Z",
       "globalM2TrillionUsd": 126.83,
       "signals": {
         "us": {

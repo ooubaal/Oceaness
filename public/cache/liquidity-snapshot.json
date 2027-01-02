@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2027-01-02T04:35:48.480Z",
+  "generatedAt": "2027-01-02T12:55:36.584Z",
   "macroSource": "FRED (fred-public-csv) + IMF/WB (14/14) + Yahoo Indices (14/14) + SubSectors (98/98)",
   "fredSourceMode": "fred-public-csv",
   "globalM2TrillionUsd": 126.83,
@@ -15,8 +15,8 @@
   "usdThbBaseline": 34.09,
   "goldBaselineUsd": 3597,
   "goldChange24hPct": 1.79,
-  "btcBaselineUsd": 47044,
-  "btcChange24hPct": -4.62,
+  "btcBaselineUsd": 46963,
+  "btcChange24hPct": -0.81,
   "snapshotFxRates": {
     "AUD": 1.5427,
     "BRL": 5.7177,
@@ -514,56 +514,56 @@
           "id": "eth",
           "nameTh": "Ethereum (Smart Contract & DeFi)",
           "symbol": "ETH-USD",
-          "price": 1536.6,
+          "price": 1525.02,
           "currency": "USD",
-          "change1mPct": 6.07,
-          "change3mPct": -42.41,
-          "relativeVolume": 0.66,
-          "flowScore": -29
+          "change1mPct": 4.62,
+          "change3mPct": -42.84,
+          "relativeVolume": 0.67,
+          "flowScore": -32
         },
         {
           "id": "bnb",
           "nameTh": "BNB Chain Ecosystem",
           "symbol": "BNB-USD",
-          "price": 447.33,
+          "price": 447.81,
           "currency": "USD",
-          "change1mPct": 0.43,
-          "change3mPct": -41.77,
+          "change1mPct": -0.41,
+          "change3mPct": -41.7,
           "relativeVolume": 0.56,
-          "flowScore": -36
+          "flowScore": -38
         },
         {
           "id": "btc",
           "nameTh": "Bitcoin (ทองคำดิจิทัล & Spot ETF)",
           "symbol": "BTC-USD",
-          "price": 47072.84,
+          "price": 46962.71,
           "currency": "USD",
-          "change1mPct": 0.3,
-          "change3mPct": -44.29,
+          "change1mPct": -1.34,
+          "change3mPct": -44.42,
           "relativeVolume": 0.71,
-          "flowScore": -43
+          "flowScore": -46
         },
         {
           "id": "link",
           "nameTh": "Chainlink (Oracle & RWA Tokenization)",
           "symbol": "LINK-USD",
-          "price": 7.13,
+          "price": 7.04,
           "currency": "USD",
-          "change1mPct": -1.45,
-          "change3mPct": -48.36,
-          "relativeVolume": 0.54,
-          "flowScore": -45
+          "change1mPct": -1.18,
+          "change3mPct": -48.95,
+          "relativeVolume": 0.58,
+          "flowScore": -46
         },
         {
           "id": "sol",
           "nameTh": "Solana (High-Speed Layer 1)",
           "symbol": "SOL-USD",
-          "price": 57.73,
+          "price": 57.48,
           "currency": "USD",
-          "change1mPct": 0.8,
-          "change3mPct": -51.33,
-          "relativeVolume": 0.64,
-          "flowScore": -47
+          "change1mPct": 0.68,
+          "change3mPct": -51.54,
+          "relativeVolume": 0.65,
+          "flowScore": -48
         },
         {
           "id": "xrp",
@@ -571,9 +571,9 @@
           "symbol": "XRP-USD",
           "price": 0.72,
           "currency": "USD",
-          "change1mPct": -6.95,
-          "change3mPct": -51.45,
-          "relativeVolume": 0.58,
+          "change1mPct": -7.38,
+          "change3mPct": -51.51,
+          "relativeVolume": 0.57,
           "flowScore": -59
         }
       ]
